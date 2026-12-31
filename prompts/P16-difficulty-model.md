@@ -1,0 +1,49 @@
+# P16 - Question difficulty training and review
+
+- **Model:** GPT-6.3 Astra (`gpt-6.3-astra`)
+- **Reasoning:** High
+- **Branch:** `p16-difficulty-model`
+- **Depends on:** P09
+- **Milestone:** 2 · C09
+
+Paste everything below the line into a new Codex thread.
+
+---
+
+Phase P16 of UniHub (C09). Train a second independent model that proposes question difficulty for human review. Follow `AGENTS.md` and applicable local instructions. Work only on P16. Inspect the active branch and preserve existing edits.
+
+## Read first
+
+- `docs/PROGRESS.md` — specifically P09.
+- `docs/09-DELIVERY.md` — ticket C09 and the regression cases relevant to this phase.
+- `docs/08-ML.md` — Model B and data collection
+- `docs/02-RULES.md` — D. Assessment lifecycle
+- `docs/05-DATA.md` — Model versions and rubric scores
+
+Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
+
+## Build
+
+1. Define easy, medium and hard using the agreed rubric. Capture reviewed prompt, concept, format, family, origin, permission and rationale. Resolve a sample of independent reviewer disagreements.
+2. Exclude answer keys, explicit level strings and template IDs from features. Group translations and variants before splitting. Compare majority and length baselines with TF-IDF plus a linear SVM.
+3. Persist preprocessing, model, seed, labels and split revision. Report macro-F1, per-level recall, confusion matrix and extreme errors. Use a smoke run only as a pipeline check when real labels are missing.
+4. Expose the suggestion and artifact version to a reviewer. Store the approved override separately. Snapshot final template difficulty at attempt creation. Connect the inference service to the reviewed question bank.
+
+## Tests
+
+- Catch overlapping families and label leakage. Reload the model in a fresh process.
+- Verify a reviewer override persists and a model change cannot modify an active attempt.
+- Compare actual held-out results and record class counts. Distinguish this artifact from the intent classifier.
+
+## Not in this phase
+
+Adaptive testing, hidden changes to active templates or claiming that rubric difficulty measures actual student performance.
+
+## Done when
+
+- [ ] A second training run is reproducible and reviewer decisions control the published bank. Missing data blocks claims of full evaluation.
+- [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
+- [ ] Append `docs/PROGRESS.md` section P16 with evidence, changed contracts, decisions, deferred work and open questions.
+- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P16: question difficulty training and review`. Otherwise report the pending diff. Never push or merge.
+
+Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P16. Do not begin another phase.

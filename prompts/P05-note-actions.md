@@ -1,0 +1,49 @@
+# P05 - Confirmed actions and private notes
+
+- **Model:** GPT-6.2 Sol (`gpt-6.2-sol`)
+- **Reasoning:** High
+- **Branch:** `p05-note-actions`
+- **Depends on:** P04
+- **Milestone:** 1 · D06
+
+Paste everything below the line into a new Codex thread.
+
+---
+
+Phase P05 of UniHub (D06). Persist a cited answer only after explicit student confirmation. Follow `AGENTS.md` and applicable local instructions. Work only on P05. Inspect the active branch and preserve existing edits.
+
+## Read first
+
+- `docs/PROGRESS.md` — specifically P04.
+- `docs/09-DELIVERY.md` — ticket D06 and the regression cases relevant to this phase.
+- `docs/05-DATA.md` — ActionProposal, Note and Citation
+- `docs/06-API.md` — Actions and confirmations
+- `docs/07-AI.md` — Retrieval flow steps 6–7
+
+Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
+
+## Build
+
+1. Create typed action proposals with owner, source message, exact payload, expected version, expiry and state. Enable save_note only.
+2. Implement preview, cancel and confirm. Revalidate owner and source on confirm and save one result transactionally. Bind retries to the original note ID.
+3. Show title, excerpt and source before confirmation. If edited, replace the old preview. Handle dismissal, keyboard cancellation and successful saves.
+4. Build a private note list and detail view with links to the original version or a clear unavailable state. Document the action service for later task and card saves.
+
+## Tests
+
+- Preview and cancel without adding a note. Confirm twice concurrently and verify one durable row.
+- Reject another owner, payload substitution, stale revision and expired preview.
+- Refresh and follow the note back to its exact source. Verify owner isolation.
+
+## Not in this phase
+
+Flashcard or task writes, automatic actions or public notes.
+
+## Done when
+
+- [ ] One explicit confirmation produces one private note that survives a fresh session.
+- [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
+- [ ] Append `docs/PROGRESS.md` section P05 with evidence, changed contracts, decisions, deferred work and open questions.
+- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P05: confirmed actions and private notes`. Otherwise report the pending diff. Never push or merge.
+
+Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P05. Do not begin another phase.
