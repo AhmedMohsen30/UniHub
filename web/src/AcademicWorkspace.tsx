@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { ActionLink, Badge, Button, Card, Field, StatusMessage } from "./ui";
+import { Icon } from "./Icons";
 import {
   explain,
   json,
@@ -43,8 +45,7 @@ function CourseEditor({
           : t("New course", "مادة جديدة")}
       </h2>
       <div className="fields">
-        <label>
-          {t("Course code", "كود المادة")}
+        <Field label={t("Course code", "كود المادة")}>
           <input
             name="code"
             dir="ltr"
@@ -52,9 +53,8 @@ function CourseEditor({
             maxLength={24}
             defaultValue={course?.code}
           />
-        </label>
-        <label>
-          {t("Course title", "اسم المادة")}
+        </Field>
+        <Field label={t("Course title", "اسم المادة")}>
           <input
             name="title"
             dir="auto"
@@ -62,9 +62,8 @@ function CourseEditor({
             maxLength={160}
             defaultValue={course?.title}
           />
-        </label>
-        <label>
-          {t("Department", "القسم")}
+        </Field>
+        <Field label={t("Department", "القسم")}>
           <select
             name="department_id"
             required
@@ -76,9 +75,8 @@ function CourseEditor({
               </option>
             ))}
           </select>
-        </label>
-        <label>
-          {t("Credit hours", "الساعات المعتمدة")}
+        </Field>
+        <Field label={t("Credit hours", "الساعات المعتمدة")}>
           <input
             name="credits"
             dir="ltr"
@@ -89,17 +87,18 @@ function CourseEditor({
             defaultValue={course?.credits ?? "3"}
             required
           />
-        </label>
+        </Field>
       </div>
       <div className="actions">
-        <button disabled={busy} className="primary">
+        <Button disabled={busy} variant="primary">
+          <Icon name="check" size={18} />
           {course
             ? t("Save changes", "حفظ التعديلات")
             : t("Publish course", "نشر المادة")}
-        </button>
-        <button type="button" onClick={close}>
+        </Button>
+        <Button type="button" onClick={close}>
           {t("Cancel", "إلغاء")}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -133,35 +132,34 @@ function Selection({
   return (
     <form className="editor" onSubmit={submit}>
       <strong>
-        <bdi>{course.code}</bdi> · <bdi>{course.title}</bdi>
+        <bdi dir="ltr">{course.code}</bdi> · <bdi>{course.title}</bdi>
       </strong>
       <div className="fields">
-        <label>
-          {t("Study mode", "نوع الدراسة")}
+        <Field label={t("Study mode", "نوع الدراسة")}>
           <select value={kind} onChange={(e) => setKind(e.target.value)}>
             <option value="official">{t("Official", "رسمي")}</option>
             <option value="self_study">{t("Self-study", "دراسة ذاتية")}</option>
           </select>
-        </label>
-        <label>
-          {t("Requirement", "تصنيف المادة")}
+        </Field>
+        <Field label={t("Requirement", "تصنيف المادة")}>
           <select name="requirement">
             <option value="mandatory">{t("Mandatory", "إجباري")}</option>
             <option value="elective">{t("Elective", "اختياري")}</option>
           </select>
-        </label>
+        </Field>
       </div>
       <p>
         {t("Credit hours", "الساعات المعتمدة")} · <bdi dir="ltr">{credits}</bdi>
         {kind === "self_study" && t(" · Excluded from GPA", " · خارج المعدل")}
       </p>
       <div className="actions">
-        <button className="primary" disabled={busy}>
+        <Button variant="primary" disabled={busy}>
+          <Icon name="check" size={18} />
           {t("Enroll", "تسجيل المادة")}
-        </button>
-        <button type="button" onClick={close}>
+        </Button>
+        <Button type="button" onClick={close}>
           {t("Cancel", "إلغاء")}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -176,17 +174,18 @@ function Catalog(props: Props & { admin: boolean }) {
     (c.code + " " + c.title).toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
-    <section className="panel">
+    <Card className="academic-card">
       <div className="split">
         <h2>{t("Course catalog", "دليل المواد")}</h2>
         {admin && !editing && (
-          <button
+          <Button
             disabled={!data.departments.length}
-            className="primary"
+            variant="primary"
             onClick={() => edit("new")}
           >
+            <Icon name="plus" size={18} />
             {t("Add course", "إضافة مادة")}
-          </button>
+          </Button>
         )}
       </div>
       <p>
@@ -201,8 +200,7 @@ function Catalog(props: Props & { admin: boolean }) {
             )}
       </p>
       {editing === "new" && <CourseEditor {...props} close={close} />}
-      <label>
-        {t("Search by title or code", "ابحث بالاسم أو الكود")}
+      <Field label={t("Search by title or code", "ابحث بالاسم أو الكود")}>
         <input
           type="search"
           dir="auto"
@@ -212,8 +210,8 @@ function Catalog(props: Props & { admin: boolean }) {
             close();
           }}
         />
-      </label>
-      {!matches.length && <p>{t("No courses found.", "مفيش مواد مطابقة.")}</p>}
+      </Field>
+      {!matches.length && <StatusMessage live>{t("No courses found.", "مفيش مواد مطابقة.")}</StatusMessage>}
       {matches.map((course) => {
         const registered = data.enrollments.some(
           (e) =>
@@ -231,18 +229,20 @@ function Catalog(props: Props & { admin: boolean }) {
                   <bdi dir="ltr">{course.code}</bdi> · <bdi>{course.title}</bdi>
                 </strong>
                 <small>
-                  <bdi>{dept?.name}</bdi> · <bdi>{course.credits}</bdi>{" "}
+                  <bdi>{dept?.name}</bdi> · <bdi dir="ltr">{course.credits}</bdi>{" "}
                   {t("credits", "ساعة")} · {t("No files yet", "لسه مفيش ملفات")}
                 </small>
               </div>
               {course.archived ? (
-                <strong>{t("Archived", "مؤرشفة")}</strong>
+                <Badge muted>{t("Archived", "مؤرشفة")}</Badge>
               ) : admin ? (
                 <div className="actions">
-                  <button disabled={busy} onClick={() => edit(course)}>
+                  <Button compact disabled={busy} onClick={() => edit(course)}>
+                    <Icon name="edit" size={16} />
                     {t("Edit", "تعديل")}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    compact
                     disabled={busy}
                     onClick={async () => {
                       if (
@@ -264,15 +264,16 @@ function Catalog(props: Props & { admin: boolean }) {
                       }
                     }}
                   >
+                    <Icon name="archive" size={16} />
                     {t("Archive", "أرشفة")}
-                  </button>
+                  </Button>
                 </div>
               ) : registered ? (
-                <strong className="eyebrow">{t("Enrolled", "مسجلة")}</strong>
+                <Badge>{t("Enrolled", "مسجلة")}</Badge>
               ) : (
-                <button disabled={busy} onClick={() => edit(course)}>
+                <Button compact disabled={busy} onClick={() => edit(course)}>
                   {t("Choose", "اختيار")}
-                </button>
+                </Button>
               )}
             </div>
             {editing === course &&
@@ -284,7 +285,7 @@ function Catalog(props: Props & { admin: boolean }) {
           </article>
         );
       })}
-    </section>
+    </Card>
   );
 }
 
@@ -293,7 +294,7 @@ function History({ data, t }: Props) {
   const active = terms.find((term) => term.id === profile?.current_term_id);
   if (!active)
     return (
-      <div className="panel">
+      <Card className="academic-card">
         <h2>{t("Set up your first term", "جهّز أول ترم")}</h2>
         <p>
           {t(
@@ -301,10 +302,10 @@ function History({ data, t }: Props) {
             "اختار الجامعة ولائحة الدرجات وبعدها سجّل موادك من الدليل.",
           )}
         </p>
-        <a className="primary" href="/onboarding">
+        <div className="actions"><ActionLink primary href="/onboarding">
           {t("Set up profile", "إعداد الملف الدراسي")}
-        </a>
-      </div>
+        </ActionLink></div>
+      </Card>
     );
 
   function termDetails(term: (typeof terms)[number]) {
@@ -313,10 +314,10 @@ function History({ data, t }: Props) {
     );
     const rows = enrollments.filter((e) => e.term_id === term.id);
     return (
-      <div key={term.id}>
+      <div className="term-details" key={term.id}>
         <h2>
           {seasons(t)[term.season]}{" "}
-          <bdi>
+          <bdi dir="ltr">
             {term.academic_year}–{term.academic_year + 1}
           </bdi>
         </h2>
@@ -326,8 +327,8 @@ function History({ data, t }: Props) {
               ? (university?.university ?? t("Unavailable", "غير متاحة"))
               : t("Other", "أخرى")}
           </bdi>{" "}
-          · {t("Policy", "اللائحة")} <bdi>v{term.version}</bdi> ·{" "}
-          {t("Pass", "النجاح")} <bdi>{term.rules.pass_percent}%</bdi>
+          · {t("Policy", "اللائحة")} <bdi dir="ltr">v{term.version}</bdi> ·{" "}
+          {t("Pass", "النجاح")} <bdi dir="ltr">{term.rules.pass_percent}%</bdi>
         </p>
         {!rows.length && (
           <p>
@@ -337,7 +338,7 @@ function History({ data, t }: Props) {
         {rows.map((e) => (
           <article key={e.id}>
             <strong>
-              <bdi>{e.code}</bdi> · <bdi>{e.title}</bdi>
+              <bdi dir="ltr">{e.code}</bdi> · <bdi>{e.title}</bdi>
             </strong>
             <small>
               {e.kind === "official"
@@ -347,9 +348,9 @@ function History({ data, t }: Props) {
               {e.requirement === "mandatory"
                 ? t("Mandatory", "إجباري")
                 : t("Elective", "اختياري")}{" "}
-              · <bdi>{e.credits}</bdi> {t("credits", "ساعة")} ·{" "}
-              {t("Attempt", "المحاولة")} <bdi>{e.attempt}</bdi>{" "}
-              {e.official_grade && <bdi>{e.official_grade}</bdi>}
+              · <bdi dir="ltr">{e.credits}</bdi> {t("credits", "ساعة")} ·{" "}
+              {t("Attempt", "المحاولة")} <bdi dir="ltr">{e.attempt}</bdi>{" "}
+              {e.official_grade && <bdi dir="ltr">{e.official_grade}</bdi>}
             </small>
           </article>
         ))}
@@ -357,12 +358,12 @@ function History({ data, t }: Props) {
     );
   }
   return (
-    <section className="panel">
+    <Card className="academic-card">
       <div className="split">
-        <strong className="eyebrow">{t("Current term", "الترم الحالي")}</strong>
-        <a href="/onboarding">
+        <Badge>{t("Current term", "الترم الحالي")}</Badge>
+        <ActionLink href="/onboarding">
           {t("Edit profile or start term", "تعديل الملف أو بدء ترم")}
-        </a>
+        </ActionLink>
       </div>
       {termDetails(active)}
       {terms.length > 1 && (
@@ -371,7 +372,7 @@ function History({ data, t }: Props) {
           {terms.filter((term) => term !== active).map(termDetails)}
         </details>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -426,17 +427,17 @@ export function AcademicWorkspace({
   return (
     <div className="academics">
       {error && (
-        <div role="alert">
+        <StatusMessage tone="error">
           {explain(error, t)}{" "}
-          <button onClick={() => window.location.reload()}>
+          <Button compact onClick={() => window.location.reload()}>
             {t("Reload", "تحديث")}
-          </button>
-        </div>
+          </Button>
+        </StatusMessage>
       )}
       {busy || (!data && !error) ? (
-        <p role="status">{t("Please wait…", "لحظة…")}</p>
+        <StatusMessage live>{t("Please wait…", "لحظة…")}</StatusMessage>
       ) : (
-        saved && <p role="status">{t("Saved", "تم الحفظ")}</p>
+        saved && <StatusMessage live tone="success">{t("Saved", "تم الحفظ")}</StatusMessage>
       )}
       {props &&
         (onboarding ? (

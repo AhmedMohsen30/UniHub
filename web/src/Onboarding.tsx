@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { ActionLink, Button, Card, Field, StatusMessage } from "./ui";
+import { Icon } from "./Icons";
 import {
   seasons,
   type AcademicData,
@@ -39,8 +41,7 @@ function PrivateRules({ rules, t }: { rules: Rules; t: Translate }) {
         )}
       </p>
       <div className="fields">
-        <label>
-          {t("GPA scale", "سلم المعدل")}
+        <Field label={t("GPA scale", "سلم المعدل")}>
           <input
             name="scale"
             type="number"
@@ -50,9 +51,8 @@ function PrivateRules({ rules, t }: { rules: Rules; t: Translate }) {
             step="0.0001"
             defaultValue={rules.scale}
           />
-        </label>
-        <label>
-          {t("Pass %", "نسبة النجاح")}
+        </Field>
+        <Field label={t("Pass %", "نسبة النجاح")}>
           <input
             name="pass_percent"
             type="number"
@@ -68,9 +68,8 @@ function PrivateRules({ rules, t }: { rules: Rules; t: Translate }) {
               setPass(e.target.value);
             }}
           />
-        </label>
-        <label>
-          {t("Final minimum %", "الحد الأدنى للنهائي ٪")}
+        </Field>
+        <Field label={t("Final minimum %", "الحد الأدنى للنهائي ٪")}>
           <input
             name="final_min_percent"
             type="number"
@@ -81,22 +80,20 @@ function PrivateRules({ rules, t }: { rules: Rules; t: Translate }) {
             step="0.01"
             defaultValue={rules.final_min_percent}
           />
-        </label>
-        <label>
-          {t("Retakes", "الإعادة")}
+        </Field>
+        <Field label={t("Retakes", "الإعادة")}>
           <select name="repeat" defaultValue={rules.repeat}>
             <option value="latest">{t("Latest", "الأحدث")}</option>
             <option value="highest">{t("Highest", "الأعلى")}</option>
             <option value="all">{t("All attempts", "كل المحاولات")}</option>
           </select>
-        </label>
-        <label>
-          {t("Rounding", "التقريب")}
+        </Field>
+        <Field label={t("Rounding", "التقريب")}>
           <select name="rounding" defaultValue={rules.rounding}>
             <option value="none">{t("None", "بدون")}</option>
             <option value="half_up">{t("Half up", "النصف لأعلى")}</option>
           </select>
-        </label>
+        </Field>
       </div>
       <p>
         {t(
@@ -106,8 +103,7 @@ function PrivateRules({ rules, t }: { rules: Rules; t: Translate }) {
       </p>
       {bands.map((band, i) => (
         <div className="band" key={i}>
-          <label>
-            {t("Grade", "التقدير")}
+          <Field label={t("Grade", "التقدير")}>
             <input
               name="label"
               required
@@ -116,9 +112,8 @@ function PrivateRules({ rules, t }: { rules: Rules; t: Translate }) {
               value={band.label}
               onChange={(e) => change(i, "label", e.target.value)}
             />
-          </label>
-          <label>
-            {t("From %", "من ٪")}
+          </Field>
+          <Field label={t("From %", "من ٪")}>
             <input
               name="minimum"
               required
@@ -130,9 +125,8 @@ function PrivateRules({ rules, t }: { rules: Rules; t: Translate }) {
               value={band.minimum}
               onChange={(e) => change(i, "minimum", e.target.value)}
             />
-          </label>
-          <label>
-            {t("Points", "النقاط")}
+          </Field>
+          <Field label={t("Points", "النقاط")}>
             <input
               name="points"
               required
@@ -143,27 +137,28 @@ function PrivateRules({ rules, t }: { rules: Rules; t: Translate }) {
               value={band.points}
               onChange={(e) => change(i, "points", e.target.value)}
             />
-          </label>
+          </Field>
           {bands.length > 2 && (
-            <button
+            <Button
               type="button"
               aria-label={t("Remove grade ", "احذف التقدير ") + band.label}
               onClick={() => setBands(bands.filter((_, j) => j !== i))}
             >
-              ×
-            </button>
+              <Icon name="close" size={18} />
+            </Button>
           )}
         </div>
       ))}
-      <button
+      <Button
         type="button"
         disabled={bands.length >= 40}
         onClick={() =>
           setBands([...bands, { label: "", minimum: "", points: "" }])
         }
       >
-        {t("+ Add grade", "+ أضف تقدير")}
-      </button>
+        <Icon name="plus" size={18} />
+        {t("Add grade", "أضف تقدير")}
+      </Button>
     </fieldset>
   );
 }
@@ -219,7 +214,7 @@ export function Onboarding({ data, t, save, busy }: Props) {
   }
 
   return (
-    <form className="panel" onSubmit={submit}>
+    <Card as="form" className="academic-card" onSubmit={submit}>
       {profile && (
         <p>
           {t(
@@ -229,8 +224,7 @@ export function Onboarding({ data, t, save, busy }: Props) {
         </p>
       )}
       <div className="fields">
-        <label>
-          {t("University", "الجامعة")}
+        <Field label={t("University", "الجامعة")}>
           <select
             value={university ?? ""}
             onChange={(e) => choose(Number(e.target.value) || null)}
@@ -242,10 +236,9 @@ export function Onboarding({ data, t, save, busy }: Props) {
             ))}
             <option value="">{t("Other", "أخرى")}</option>
           </select>
-        </label>
+        </Field>
         {university ? (
-          <label>
-            {t("Department", "القسم")}
+          <Field label={t("Department", "القسم")}>
             <select
               key={university}
               name="department"
@@ -259,10 +252,9 @@ export function Onboarding({ data, t, save, busy }: Props) {
                   </option>
                 ))}
             </select>
-          </label>
+          </Field>
         ) : (
-          <label>
-            {t("Department", "القسم")}
+          <Field label={t("Department", "القسم")}>
             <input
               dir="auto"
               name="other"
@@ -270,10 +262,9 @@ export function Onboarding({ data, t, save, busy }: Props) {
               maxLength={100}
               defaultValue={profile?.other_department ?? ""}
             />
-          </label>
+          </Field>
         )}
-        <label>
-          {t("Year of study", "الفرقة")}
+        <Field label={t("Year of study", "الفرقة")}>
           <input
             name="year"
             type="number"
@@ -283,9 +274,8 @@ export function Onboarding({ data, t, save, busy }: Props) {
             required
             defaultValue={profile?.year ?? 1}
           />
-        </label>
-        <label>
-          {t("Academic year starts in", "سنة بداية العام الدراسي")}
+        </Field>
+        <Field label={t("Academic year starts in", "سنة بداية العام الدراسي")}>
           <input
             name="academic_year"
             type="number"
@@ -295,9 +285,8 @@ export function Onboarding({ data, t, save, busy }: Props) {
             required
             defaultValue={current?.academic_year ?? year}
           />
-        </label>
-        <label>
-          {t("Term", "الترم")}
+        </Field>
+        <Field label={t("Term", "الترم")}>
           <select name="season" defaultValue={current?.season ?? "fall"}>
             {Object.entries(seasons(t)).map(([key, title]) => (
               <option key={key} value={key}>
@@ -305,9 +294,8 @@ export function Onboarding({ data, t, save, busy }: Props) {
               </option>
             ))}
           </select>
-        </label>
-        <label>
-          {t("Target GPA (optional)", "المعدل المستهدف (اختياري)")}
+        </Field>
+        <Field label={t("Target GPA (optional)", "المعدل المستهدف (اختياري)")}>
           <input
             name="target_gpa"
             type="number"
@@ -316,17 +304,17 @@ export function Onboarding({ data, t, save, busy }: Props) {
             step="0.0001"
             defaultValue={profile?.target_gpa ?? ""}
           />
-        </label>
+        </Field>
       </div>
       {university ? (
         policy ? (
           <p>
-            {t("Demo policy", "لائحة تجريبية")} <bdi>v{policy.version}</bdi> ·{" "}
-            {t("Scale", "السلم")} <bdi>{policy.rules.scale}</bdi> ·{" "}
-            {t("Pass", "النجاح")} <bdi>{policy.rules.pass_percent}%</bdi>
+            {t("Demo policy", "لائحة تجريبية")} <bdi dir="ltr">v{policy.version}</bdi> ·{" "}
+            {t("Scale", "السلم")} <bdi dir="ltr">{policy.rules.scale}</bdi> ·{" "}
+            {t("Pass", "النجاح")} <bdi dir="ltr">{policy.rules.pass_percent}%</bdi>
           </p>
         ) : (
-          <p role="alert">{t("Policy unavailable", "اللائحة غير متاحة")}</p>
+          <StatusMessage tone="error">{t("Policy unavailable", "اللائحة غير متاحة")}</StatusMessage>
         )
       ) : (
         <PrivateRules t={t} rules={rules} />
@@ -340,8 +328,7 @@ export function Onboarding({ data, t, save, busy }: Props) {
           )}
         </p>
         <div className="fields">
-          <label>
-            {t("Prior credits", "الساعات السابقة")}
+          <Field label={t("Prior credits", "الساعات السابقة")}>
             <input
               readOnly={!!profile}
               name="opening_credits"
@@ -351,9 +338,8 @@ export function Onboarding({ data, t, save, busy }: Props) {
               step="0.01"
               defaultValue={profile?.opening_credits ?? "0"}
             />
-          </label>
-          <label>
-            {t("Current GPA at entry", "المعدل عند البداية")}
+          </Field>
+          <Field label={t("Current GPA at entry", "المعدل عند البداية")}>
             <input
               readOnly={!!profile}
               name="opening_gpa"
@@ -363,9 +349,8 @@ export function Onboarding({ data, t, save, busy }: Props) {
               step="0.0001"
               defaultValue={profile?.opening_gpa ?? ""}
             />
-          </label>
-          <label>
-            {t("Exact quality points", "النقاط التراكمية الدقيقة")}
+          </Field>
+          <Field label={t("Exact quality points", "النقاط التراكمية الدقيقة")}>
             <input
               readOnly={!!profile}
               name="opening_points"
@@ -375,18 +360,18 @@ export function Onboarding({ data, t, save, busy }: Props) {
               step="0.000001"
               defaultValue={profile?.opening_points ?? ""}
             />
-          </label>
+          </Field>
         </div>
       </fieldset>
       <div className="actions">
-        <button
-          className="primary"
+        <Button
+          variant="primary"
           disabled={busy || (!!university && !policy)}
         >
           {t("Save and choose courses", "احفظ واختار المواد")}
-        </button>
-        <a href="/dashboard">{t("Cancel", "إلغاء")}</a>
+        </Button>
+        <ActionLink href="/dashboard">{t("Cancel", "إلغاء")}</ActionLink>
       </div>
-    </form>
+    </Card>
   );
 }

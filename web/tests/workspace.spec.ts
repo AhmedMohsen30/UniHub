@@ -56,17 +56,22 @@ test("keyboard navigation and independent preferences on a narrow screen", async
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     360,
   );
+  const menu = page.getByRole("button", { name: "افتح قائمة التنقل" });
+  await menu.click();
   await page.getByRole("button", { name: "طي القائمة" }).focus();
   await page.keyboard.press("Enter");
   await expect(
     page.getByRole("button", { name: "توسيع القائمة" }),
   ).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
   await page.getByRole("button", { name: "English" }).click();
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Student dashboard" }),
   ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Open navigation" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/sign-in$/);
   await login(page, "omar@unihub.example");

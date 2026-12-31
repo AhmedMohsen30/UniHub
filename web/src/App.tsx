@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import "./style.css";
 import { AcademicWorkspace } from "./AcademicWorkspace";
+import { CampusArt } from "./CampusArt";
+import { WorkspaceShell } from "./WorkspaceShell";
+import { ActionLink, Button, Card, Field, PageHeading, StatusMessage } from "./ui";
 import { request } from "./request";
 
 type Account = {
@@ -24,7 +27,6 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [attempt, retry] = useState(0);
-  const [folded, fold] = useState(false);
   const scope = "unihub." + (user?.id ?? "guest") + ".";
   const [, redraw] = useState(0);
   const pref = (name: string) => localStorage.getItem(scope + name);
@@ -151,199 +153,102 @@ export default function App() {
   const signin = t("Sign in", "تسجيل الدخول");
   const register = t("Create student account", "إنشاء حساب طالب");
   const homeLink = t("Home", "الرئيسية");
+  const title = user
+    ? path === "/onboarding"
+      ? t("Academic profile", "الملف الدراسي")
+      : homeTitle
+    : t("University workspace", "مساحة الجامعة");
+
   return (
-    <div className={"shell " + (folded ? "folded" : "")}>
-      <a className="skip" href="#main">
-        {t("Skip to content", "انتقل للمحتوى")}
-      </a>
-      <aside>
-        <a className="brand" href={user?.home ?? "/"} aria-label="UniHub">
-          <span className="mark" aria-hidden="true">
-            U
-          </span>
-          <strong>UniHub</strong>
-        </a>
-        <button
-          className="fold"
-          aria-label={
-            folded
-              ? t("Expand navigation", "توسيع القائمة")
-              : t("Collapse navigation", "طي القائمة")
-          }
-          aria-expanded={!folded}
-          onClick={() => fold(!folded)}
-        >
-          {folded ? "»" : "«"}
-        </button>
-        <nav>
-          <a href={user?.home ?? "/"} aria-label={user ? homeTitle : homeLink}>
-            <span aria-hidden="true">⌂</span>
-            <span>{user ? homeTitle : homeLink}</span>
-          </a>
-        </nav>
-        {user && (
-          <button
-            className="logout"
-            disabled={busy}
-            onClick={logout}
-            aria-label={t("Sign out", "خروج")}
-          >
-            <span aria-hidden="true">↪</span>
-            <span>{t("Sign out", "خروج")}</span>
-          </button>
-        )}
-      </aside>
-      <div className="workspace">
-        <header>
-          <span dir="auto">{t("University workspace", "مساحة الجامعة")}</span>
-          <div className="controls">
-            <button
-              lang={ar ? "en" : "ar"}
-              onClick={() => change("language", ar ? "en" : "ar")}
-            >
-              {ar ? "English" : "العربية"}
-            </button>
-            <button
-              aria-label={
-                dark
-                  ? t("Light theme", "المظهر الفاتح")
-                  : t("Dark theme", "المظهر الداكن")
-              }
-              onClick={() => change("theme", dark ? "light" : "dark")}
-            >
-              {dark ? "☀" : "☾"}
-            </button>
+    <WorkspaceShell
+      t={t}
+      title={title}
+      path={path}
+      direction={direction}
+      dark={dark}
+      user={user}
+      busy={busy}
+      onLanguage={() => change("language", ar ? "en" : "ar")}
+      onTheme={() => change("theme", dark ? "light" : "dark")}
+      onLogout={logout}
+    >
+      {message && user && <StatusMessage tone="error">{message}</StatusMessage>}
+      {status === "loading" ? (
+        <StatusMessage live>{t("Opening workspace…", "جاري فتح المساحة…")}</StatusMessage>
+      ) : status === "offline" ? (
+        <Card className="public-card">
+          <PageHeading>{t("Workspace unavailable", "المساحة مش متاحة")}</PageHeading>
+          <p>{offline}</p>
+          <Button onClick={() => { setStatus("loading"); retry((n) => n + 1); }}>
+            {t("Retry", "حاول تاني")}
+          </Button>
+        </Card>
+      ) : user ? (
+        <section>
+          <PageHeading>{title}</PageHeading>
+          <AcademicWorkspace
+            admin={user.home === "/admin"}
+            onboarding={path === "/onboarding"}
+            t={t}
+          />
+        </section>
+      ) : path === "/" ? (
+        <section className="landing">
+          <div className="landing-copy">
+            <p className="eyebrow">{t("Student & admin access", "دخول الطلبة والإدارة")}</p>
+            <PageHeading>{t("Your university workspace", "مساحتك الجامعية")}</PageHeading>
+            <p>
+              {t(
+                "Sign in to open your dashboard, or create a student account to get started.",
+                "ادخل علشان تفتح لوحتك، أو اعمل حساب طالب وابدأ.",
+              )}
+            </p>
+            <div className="actions">
+              <ActionLink href="/sign-in" primary>{signin}</ActionLink>
+              <ActionLink href="/register">{register}</ActionLink>
+            </div>
           </div>
-        </header>
-        <main id="main" tabIndex={-1} dir={direction}>
-          {status === "loading" ? (
-            <p role="status">{t("Opening workspace…", "جاري فتح المساحة…")}</p>
-          ) : status === "offline" ? (
-            <section>
-              <h1>{t("Workspace unavailable", "المساحة مش متاحة")}</h1>
-              <p>{offline}</p>
-              <button
-                onClick={() => {
-                  setStatus("loading");
-                  retry((n) => n + 1);
-                }}
-              >
-                {t("Retry", "حاول تاني")}
-              </button>
-            </section>
-          ) : user ? (
-            <section>
-              <p className="eyebrow">
-                <bdi>{user.display_name}</bdi>
-              </p>
-              <h1>
-                {path === "/onboarding"
-                  ? t("Academic profile", "الملف الدراسي")
-                  : homeTitle}
-              </h1>
-              <AcademicWorkspace
-                admin={user.home === "/admin"}
-                onboarding={path === "/onboarding"}
-                t={t}
+          <div className="landing-art"><CampusArt /></div>
+        </section>
+      ) : path === "/sign-in" || registering ? (
+        <Card className="public-card">
+          <PageHeading>{registering ? register : signin}</PageHeading>
+          <form onSubmit={submit} className="account-form">
+            {registering && (
+              <Field label={t("Display name", "الاسم")}>
+                <input name="display_name" autoComplete="name" dir="auto" required maxLength={80} />
+              </Field>
+            )}
+            <Field label={t("Email", "البريد الإلكتروني")}>
+              <input type="email" name="email" dir="ltr" autoComplete="username" required maxLength={254} />
+            </Field>
+            <Field
+              label={t("Password", "كلمة السر")}
+              hint={registering && t("At least 10 characters", "١٠ حروف على الأقل")}
+            >
+              <input
+                type="password"
+                name="password"
+                dir="auto"
+                autoComplete={registering ? "new-password" : "current-password"}
+                minLength={registering ? 10 : 1}
+                maxLength={128}
+                required
               />
-            </section>
-          ) : path === "/" ? (
-            <section className="landing">
-              <div className="hero">
-                <p className="eyebrow">
-                  {t("Student & admin access", "دخول الطلبة والإدارة")}
-                </p>
-                <h1>{t("Your university workspace", "مساحتك الجامعية")}</h1>
-                <p>
-                  {t(
-                    "Sign in to open your dashboard, or create a student account to get started.",
-                    "ادخل علشان تفتح لوحتك، أو اعمل حساب طالب وابدأ.",
-                  )}
-                </p>
-                <div className="actions">
-                  <a className="primary" href="/sign-in">
-                    {signin}
-                  </a>
-                  <a className="secondary" href="/register">
-                    {register}
-                  </a>
-                </div>
-              </div>
-              <div className="drawing" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-              </div>
-            </section>
-          ) : path === "/sign-in" || registering ? (
-            <section className="form-panel">
-              <h1>{registering ? register : signin}</h1>
-              <form onSubmit={submit}>
-                {registering && (
-                  <label>
-                    {t("Display name", "الاسم")}
-                    <input
-                      name="display_name"
-                      autoComplete="name"
-                      dir="auto"
-                      required
-                      maxLength={80}
-                    />
-                  </label>
-                )}
-                <label>
-                  {t("Email", "البريد الإلكتروني")}
-                  <input
-                    type="email"
-                    name="email"
-                    dir="ltr"
-                    autoComplete="username"
-                    required
-                    maxLength={254}
-                  />
-                </label>
-                <label>
-                  {t("Password", "كلمة السر")}
-                  <input
-                    type="password"
-                    name="password"
-                    dir="auto"
-                    autoComplete={
-                      registering ? "new-password" : "current-password"
-                    }
-                    minLength={registering ? 10 : 1}
-                    maxLength={128}
-                    required
-                  />
-                  {registering && (
-                    <small>
-                      {t("At least 10 characters", "١٠ حروف على الأقل")}
-                    </small>
-                  )}
-                </label>
-                <button className="primary" disabled={busy}>
-                  {busy
-                    ? t("Please wait…", "لحظة…")
-                    : registering
-                      ? register
-                      : signin}
-                </button>
-              </form>
-              <a href={registering ? "/sign-in" : "/register"}>
-                {registering ? signin : register}
-              </a>
-            </section>
-          ) : (
-            <section>
-              <h1>{t("Page not found", "الصفحة مش موجودة")}</h1>
-              <a href="/">{homeLink}</a>
-            </section>
-          )}
-          {message && <p role="alert">{message}</p>}
-        </main>
-      </div>
-    </div>
+            </Field>
+            <Button variant="primary" disabled={busy}>
+              {busy ? t("Please wait…", "لحظة…") : registering ? register : signin}
+            </Button>
+          </form>
+          {message && <StatusMessage tone="error">{message}</StatusMessage>}
+          <a href={registering ? "/sign-in" : "/register"}>{registering ? signin : register}</a>
+        </Card>
+      ) : (
+        <Card className="public-card">
+          <PageHeading>{t("Page not found", "الصفحة مش موجودة")}</PageHeading>
+          <a href="/">{homeLink}</a>
+        </Card>
+      )}
+    </WorkspaceShell>
   );
 }
