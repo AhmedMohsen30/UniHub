@@ -3,7 +3,7 @@
 - **Model:** GPT-6.3 Astra (`gpt-6.3-astra`)
 - **Reasoning:** High
 - **Branch:** `p19-final-review`
-- **Depends on:** P00–P18
+- **Depends on:** P00–P18 including P1.5
 - **Milestone:** 3 · C12
 
 Paste everything below the line into a new Codex thread.
@@ -24,6 +24,11 @@ Phase P19 of UniHub (C12). Review UniHub as an independent evaluator. Verify wha
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [01](../docs/design-references/01-dashboard.png), [02](../docs/design-references/02-grades.png), [03](../docs/design-references/03-reader.png), [04](../docs/design-references/04-planner.png), [05](../docs/design-references/05-practice.png), [06](../docs/design-references/06-concept-map.png), [07](../docs/design-references/07-community.png), [08](../docs/design-references/08-career.png), [09](../docs/design-references/09-admin.png), [10](../docs/design-references/10-insights.png), [11](../docs/design-references/11-mobile-dashboard.png), [12](../docs/design-references/12-mobile-note.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Audit all twelve corresponding app states, including desktop, mobile and both roles. Report per-image match, differences and blockers. Keep live, fixture and artwork evidence separate.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Read all previous phase reports and deferred items. Map R01–R16 to user actions and evidence. Run the documented startup from an isolated clean copy and disposable database, including two seed runs. Preserve developer data.
@@ -43,6 +48,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Production deployment, release pushes, resets of existing environments or unrelated new features.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] The final evidence report records all T01–T15 outcomes and any release blockers. Only declare readiness when verified.
 - [ ] Run the full lint, type-check, test and build commands and record actual results for each app.

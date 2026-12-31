@@ -23,6 +23,11 @@ Phase P17 of UniHub (C10). Centralize controls for existing services and expose 
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [09](../docs/design-references/09-admin.png), [07](../docs/design-references/07-community.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Match the admin rail, source preview, review states and approval controls. Extend to existing operational workflows, including moderation. Keep student views and private data separate.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Inventory all registered admin routes and service contracts. Reuse catalog, institution, policy, template, resource, publication and question review workflows. Add missing admin forms and validation without duplicating rules.
@@ -41,6 +46,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Extra application roles, production infrastructure, fabricated usage or private student browsing.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] Super Admin can operate the implemented workflows. Review C01–C10 and both model reports before declaring milestone 2 complete.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

@@ -1,6 +1,6 @@
 # UniHub progress log
 
-No phase is marked implemented by this kit. Append one section after each phase. Keep the newest at the bottom. If interrupted, record a checkpoint with the exact next step. This log replaces PHASE-STATUS.md for the 20-prompt workflow. Carry forward any real evidence from an older log before resuming.
+No phase is marked implemented by this kit. Append one section after each phase. Keep the newest at the bottom. If interrupted, record a checkpoint with the exact next step. This log replaces PHASE-STATUS.md for the 21-prompt workflow including P1.5. Carry forward any real evidence from an older log before resuming.
 
 ## Template
 
@@ -69,3 +69,16 @@ Next unverified step:
 **Decisions.** One registration per student/course/term across both modes. Attempts are allocated in registration order separately per mode under a student row lock. Official credits come from the catalog. Self-study stores zero. A different institution or policy needs a different term. Opening history is recorded once before the first selected term. Reported GPA remains an estimate, separate from exact points. The private Other department is free text and cannot change the catalog.
 
 **Deferred and open.** Official mark entry, target calculations, GPA scenarios, full admin operations and resource processing are outside P01. Verified institutional scales, retake and rounding rules are still needed before using real university policies. No blocked P01 checks or remaining D02 steps.
+
+## Design reference kit and prompt update (2026-12-31)
+
+**Preparation only · P1.5 implementation pending.** Verified P01 at `caa67dd` on `p01-catalog`. Added [P1.5](../prompts/P01.5-design-system.md) after P01, updated the twenty original prompts, [sequence](PHASES.md), project instructions and UX links. Added [visual specifications](10-DESIGN-SYSTEM.md), [twelve source layouts, PNGs, local assets and licenses](design-references/README.md) and isolated Playwright design checks in `web/playwright.design.config.ts` and `web/tests/design/`. No changes to web application source, backend, dependency manifests, feature requirements, business rules or original tests.
+
+**Verification from the root on Windows.** Used the P01 local uv path, existing web install and Chromium headless shell revision 1260. An initial typecheck found the Playwright snapshot flag on the wrong config object. Corrected it to the project setting and reran the checks.
+
+- `npm.cmd --prefix web run lint`, `npm.cmd --prefix web run typecheck` and `npm.cmd --prefix web run build` passed.
+- `npm.cmd --prefix web test -- --config=playwright.design.config.ts` passed 12/12 offline artwork comparisons with zero allowed differing pixels. This verifies the portable reference layouts only.
+- Started and stopped the isolated database with `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/database.ps1 -Mode test` and the same command with `-Stop`. With `UNIHUB_MODE=test`, `uv run --locked alembic current` reported `0002_academics (head)`. `npm.cmd --prefix web test` passed all 5 original browser tests. With `UNIHUB_DESIGN_APP=1`, `npm.cmd --prefix web test -- --config=playwright.design.config.ts` passed 2 real sign-in layout checks covering 8 captures across two sizes, languages and themes. These check shared colors, direction, desktop rail placement and overflow. No full app screen has been certified against the twelve images.
+- A local Python comparison against `git show HEAD:prompts/…` verified the original build, test and exclusion sections and completion requirements. Checked 162 local links and byte identity of all twelve PNGs and the campus art. `git diff --cached --check` passed after line-ending cleanup.
+
+**Next unverified step.** Run P1.5 on the verified P01 base with the reference kit available. Apply the shared styling to existing screens and add actual component comparisons. Future phases own their matching states. Report any differences due to functionality, data, accessibility or rendering environment. No open product decision.

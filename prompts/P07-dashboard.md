@@ -23,6 +23,11 @@ Phase P07 of UniHub (D08). Join the first demonstration into one student journey
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [01](../docs/design-references/01-dashboard.png), [11](../docs/design-references/11-mobile-dashboard.png), [02](../docs/design-references/02-grades.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Use the original campus art, greeting, widget grid and single-column mobile layout. Render only available widgets, including saved notes. Defer practice, planner, GPA and streak content until their services exist.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Render useful widgets for the current term, chosen target, latest approved resource and saved notes from real services. Give empty widgets a working next action. Hide unfinished features.
@@ -41,6 +46,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 New learning modules, manufactured analytics, unrelated page redesign or claiming incomplete pilot work.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] The first demonstration is reproducible and the milestone checklist distinguishes tested features from missing evidence.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

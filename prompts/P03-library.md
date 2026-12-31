@@ -3,7 +3,7 @@
 - **Model:** GPT-6.2 Sol (`gpt-6.2-sol`)
 - **Reasoning:** High
 - **Branch:** `p03-library`
-- **Depends on:** P01
+- **Depends on:** P01, P1.5
 - **Milestone:** 1 · D04
 
 Paste everything below the line into a new Codex thread.
@@ -25,6 +25,11 @@ Phase P03 of UniHub (D04). Turn a reviewed PDF into an accessible source with st
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [03](../docs/design-references/03-reader.png), [09](../docs/design-references/09-admin.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Match the reader toolbar, page and provenance plus the review workflow. Keep the reading area usable without P04 chat. Preserve the separate approval and publication steps.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Implement admin draft upload and external URL metadata with institution, course, level, language and type. Store academic files separately. A link without usable reviewed text is browse-only.
@@ -44,6 +49,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Generated answers, speech, social uploads or claiming the synthetic example came from a university.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] Each indexed passage has a reviewed version and a locator that opens the correct physical page.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

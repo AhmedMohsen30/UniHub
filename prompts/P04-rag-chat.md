@@ -24,6 +24,11 @@ Phase P04 of UniHub (D05). Answer from approved evidence and open the cited page
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [03](../docs/design-references/03-reader.png), [12](../docs/design-references/12-mobile-note.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Match the page highlight, answer, citation, input and mobile return to the same page. Preserve the conversation between panel and full chat. Defer note writes to P05.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Persist owner-scoped messages with course, file version, page and selection snapshots. Use one conversation across the reader panel and full chat. Reset stale highlights on navigation.
@@ -43,6 +48,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Durable mutations, training a router, unrestricted academic answers or automatic quizzes.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] Citations open correct pages and unsupported questions abstain. A missing live provider check stays explicitly pending.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

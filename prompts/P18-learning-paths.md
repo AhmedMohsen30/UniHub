@@ -23,6 +23,11 @@ Phase P18 of UniHub (C11). Connect deeper study tools to the same approved resou
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [06](../docs/design-references/06-concept-map.png), [03](../docs/design-references/03-reader.png), [10](../docs/design-references/10-insights.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Match the graph, selected concept, source drawer and list alternative. Extend reader and report styles to timestamped transcripts and private timelines. Only prerequisite edges must form an acyclic dependency graph.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Ingest permitted recordings or supplied transcripts with start/end times and review state. Split into supported passages, expose time-linked navigation and flag missing or unreliable transcript text.
@@ -41,6 +46,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Digital twins, Teach Me Back, graduation countdown or unlabeled automatic mastery predictions.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] A student can verify a recommended learning step and navigate to the exact approved source from the map or timeline.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

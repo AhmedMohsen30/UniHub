@@ -23,6 +23,11 @@ Phase P09 of UniHub (C02). Run timed, student-requested practice and exams witho
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [05](../docs/design-references/05-practice.png), [03](../docs/design-references/03-reader.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Match the question, choice, navigator, review flag, timer and submission controls. Show pause only in practice. Preserve the scope selector and result/export flows.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Implement versioned templates for quick, chapter, midterm, final and revision assessments. Fix count, difficulty mix, marks and time. Snapshot eligible reviewed questions and citations across selected sources. Return explicit shortages.
@@ -42,6 +47,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Adaptive tests, student-selected question counts, automatic unsolicited exams or peer challenges.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] A student can complete both modes, reload safely and export the correct result from immutable snapshots.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

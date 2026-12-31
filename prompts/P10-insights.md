@@ -22,6 +22,11 @@ Phase P10 of UniHub (C03). Separate official course performance from evidence ab
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [10](../docs/design-references/10-insights.png), [05](../docs/design-references/05-practice.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Match the private trend plot, GPA summary and separate mistake review. Use real history and sparse-data states. Keep official trends independent of practice.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Persist incorrect response history with original text, corrected explanation, source and resolution state. Track repeated errors without overwriting past attempts.
@@ -40,6 +45,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Predicted marks, public grades, automatic plan replacement or automatic exams.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] A student can inspect and retry a mistake without changing any official performance metric.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

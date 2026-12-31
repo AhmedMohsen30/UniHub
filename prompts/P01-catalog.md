@@ -23,6 +23,11 @@ Phase P01 of UniHub (D02). Allow enrollment even while the library is being coll
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [02](../docs/design-references/02-grades.png), [09](../docs/design-references/09-admin.png), [11](../docs/design-references/11-mobile-dashboard.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Use the form spacing and student/admin shell for onboarding, course selection and catalog editing. Keep all existing form fields, term controls and validation. Leave the shared redesign to P1.5.
+Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Add university, faculty, department, course and policy versions. Give Super Admin create, edit and archive controls for catalog courses. Allow zero resources.
@@ -42,6 +47,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Target calculations, GPA scenarios, full admin console or resource processing.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] An admin adds a course and a student enrolls from the official list without duplicating it.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

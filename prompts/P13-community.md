@@ -23,6 +23,11 @@ Phase P13 of UniHub (C06). Deliver one attributed community feed without exposin
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [07](../docs/design-references/07-community.png), [11](../docs/design-references/11-mobile-dashboard.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Match the single feed, composer, attachments, comments, follows and saved posts. Collapse secondary panels on mobile. Use public fields only.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Implement public profile and feed projections with only display fields. Store posts, replies, reactors, follows, bookmarks, hashtag indexes and social attachments separately from private learning content.
@@ -41,6 +46,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Groups, direct messages, anonymous posting, community AI replies or multiple course feeds.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] Two students can interact through the single feed and no private field crosses its API boundary.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

@@ -22,6 +22,11 @@ Phase P08 of UniHub (C01). Compute credible GPA scenarios while preserving every
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [10](../docs/design-references/10-insights.png), [02](../docs/design-references/02-grades.png), [01](../docs/design-references/01-dashboard.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Use the GPA card and academic form hierarchy for history and what-if views. Distinguish estimates and official totals. Defer trends to P10.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Add dated opening balances, prior terms and counted-attempt selection by explicit university policy. Avoid overlap and preserve old policy versions after a transfer.
@@ -40,6 +45,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Prediction of final grades, peer rankings or a graduation countdown.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] GPA, credits and target scenarios reconcile to the same auditable counted attempts.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

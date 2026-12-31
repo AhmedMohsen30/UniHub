@@ -1,6 +1,8 @@
 # UniHub build phases
 
-20 prompts, one Codex thread per phase. The three milestones group the original delivery tickets. Run P00 through P19 in order by default. The dependency column names the inputs to verify before a phase. Only start a new thread after reviewing the preceding change and making its code and progress entry available to the next branch.
+21 prompts, one Codex thread per phase. The three milestones and original delivery tickets stay unchanged. Run P00 → P01 → P1.5 → P02 through P19 in order by default. The dependency column names the inputs to verify before a phase. Only start a new thread after reviewing the preceding change and making its code and progress entry available to the next branch.
+
+P1.5 applies the [design system](10-DESIGN-SYSTEM.md) to the existing P00/P01 screens. Every later UI phase reuses that foundation and compares its own screens to the [original references](design-references/README.md). A model-only phase retains its existing dependencies. Installing the references does not complete P1.5.
 
 ## Model suggestions
 
@@ -14,8 +16,9 @@
 |---|---|---|---|---|---|---|
 | P00 | D01 | Local scaffold, sign-in and bilingual shell | GPT-6.2 Sol | Medium | Kit | [P00-foundation.md](../prompts/P00-foundation.md) |
 | P01 | D02 | Catalog, student profile and enrollment | GPT-6.2 Sol | High | P00 | [P01-catalog.md](../prompts/P01-catalog.md) |
-| P02 | D03 | Grade components and required final score | GPT-6.3 Astra | High | P01 | [P02-final-target.md](../prompts/P02-final-target.md) |
-| P03 | D04 | Reviewed library and versioned PDF reader | GPT-6.2 Sol | High | P01 | [P03-library.md](../prompts/P03-library.md) |
+| P1.5 | Between D02 and D03 | Shared web styling and visual checks | GPT-6.2 Sol | High | P00, P01 | [P01.5-design-system.md](../prompts/P01.5-design-system.md) |
+| P02 | D03 | Grade components and required final score | GPT-6.3 Astra | High | P01, P1.5 | [P02-final-target.md](../prompts/P02-final-target.md) |
+| P03 | D04 | Reviewed library and versioned PDF reader | GPT-6.2 Sol | High | P01, P1.5 | [P03-library.md](../prompts/P03-library.md) |
 | P04 | D05 | Grounded assistant and source navigation | GPT-6.3 Astra | High | P03 | [P04-rag-chat.md](../prompts/P04-rag-chat.md) |
 | P05 | D06 | Confirmed actions and private notes | GPT-6.2 Sol | High | P04 | [P05-note-actions.md](../prompts/P05-note-actions.md) |
 | P06 | D07 | Intent classifier and reproducible pilot | GPT-6.3 Astra | High | P00 | [P06-intent-model.md](../prompts/P06-intent-model.md) |
@@ -45,7 +48,7 @@ Gate · Inspect all C01–C10 outcomes, test a quiz-to-task journey and show two
 | Phase | Ticket | Scope | Model | Effort | Depends on | Prompt |
 |---|---|---|---|---|---|---|
 | P18 | C11 | Lecture transcripts, concept maps and personalized paths | GPT-6.3 Astra | High | P10, P12 | [P18-learning-paths.md](../prompts/P18-learning-paths.md) |
-| P19 | C12 | Full-system verification and graduation demo | GPT-6.3 Astra | High | P00–P18 | [P19-final-review.md](../prompts/P19-final-review.md) |
+| P19 | C12 | Full-system verification and graduation demo | GPT-6.3 Astra | High | P00–P18 including P1.5 | [P19-final-review.md](../prompts/P19-final-review.md) |
 
 Gate · Rehearse a clean local start, full assessment matrix and fallback with generation offline. List gaps and do not claim untested features.
 

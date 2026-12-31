@@ -22,6 +22,11 @@ Phase P16 of UniHub (C09). Train a second independent model that proposes questi
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [09](../docs/design-references/09-admin.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Use the review panel for question suggestions and human overrides only. Keep model evidence distinct from the published difficulty and respect the current phase scope.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Define easy, medium and hard using the agreed rubric. Capture reviewed prompt, concept, format, family, origin, permission and rationale. Resolve a sample of independent reviewer disagreements.
@@ -40,6 +45,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Adaptive testing, hidden changes to active templates or claiming that rubric difficulty measures actual student performance.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] A second training run is reproducible and reviewer decisions control the published bank. Missing data blocks claims of full evaluation.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

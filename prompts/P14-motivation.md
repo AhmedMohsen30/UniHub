@@ -23,6 +23,11 @@ Phase P14 of UniHub (C07). Reward completed tasks consistently while keeping uni
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [01](../docs/design-references/01-dashboard.png), [11](../docs/design-references/11-mobile-dashboard.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Match the streak metric and mobile badge. Reuse card and list styling for challenges, achievements and institution ranking. Preserve all reward and visibility rules.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Create a unique rewarded completion per task. Record the student's local date and university at completion. Reopening and completing a task must not issue another reward.
@@ -41,6 +46,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 XP, levels, cross-university leaderboards, public grades or unsolicited assessment generation.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] A task counts once and the resulting streak and ranking are correct in the student's local time.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

@@ -23,6 +23,11 @@ Phase P15 of UniHub (C08). Turn explicit student skills and curated career resou
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [08](../docs/design-references/08-career.png), [03](../docs/design-references/03-reader.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Match roadmap steps, reported skill states, project brief and mentor entry. Use the shared assistant and real source links.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Store reviewed paths, skill requirements, learning resources and project examples with versioned source locations. Allow admins to curate them through existing resource workflows.
@@ -41,6 +46,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 CV analysis, mock interviews, live labor-market claims and running student code.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] The student can select a path, verify the skill gap and save an evidence-backed project suggestion.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

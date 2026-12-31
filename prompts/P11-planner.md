@@ -23,6 +23,11 @@ Phase P11 of UniHub (C04). Build an optional plan that respects commitments even
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [04](../docs/design-references/04-planner.png), [01](../docs/design-references/01-dashboard.png), [11](../docs/design-references/11-mobile-dashboard.png), [02](../docs/design-references/02-grades.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Match the week grid, task colors, time labels and dashboard task list. Extend this layout to day/month, preview, confirmation and unscheduled time. Enable planning from a grade only with a working route.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Collect timezone, lectures, optional known deadlines, availability, course difficulty, maximum daily minutes, fixed commitments and optional rest days. Unknown dates stay unknown.
@@ -41,6 +46,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Automatic weekly rebuilding, hidden overtime, ranking or invented deadlines.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] A student can preview, cancel or accept a recovery plan without losing tasks or exceeding agreed limits.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

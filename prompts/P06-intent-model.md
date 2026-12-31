@@ -22,6 +22,11 @@ Phase P06 of UniHub (D07). Train a measurable intent classifier without relying 
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [03](../docs/design-references/03-reader.png), [12](../docs/design-references/12-mobile-note.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. These show future P12 consumers only. Keep this classifier phase free of UI work.
+The references confer no new features or training data. Keep the existing evaluation and privacy requirements.
+
 ## Build
 
 1. Define reviewed rows with example ID, original wording, language variant, multi-label intents, origin and family ID. Include Egyptian Arabic, English, Franco and mixed text, plus ambiguous and compound requests.
@@ -41,6 +46,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Live multi-agent routing, training an LLM, private transcript collection or difficulty prediction.
 
 ## Done when
+
+- [ ] Record that visual checks do not apply to this model-only phase.
 
 - [ ] A reproducible pilot and genuine evaluation are available. Missing labels remain a recorded blocker to full completion.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

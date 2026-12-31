@@ -23,6 +23,11 @@ Phase P12 of UniHub (C05). Connect the assistant to verified application tools a
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [03](../docs/design-references/03-reader.png), [12](../docs/design-references/12-mobile-note.png), [04](../docs/design-references/04-planner.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Match the shared conversation, selected-page context, study controls and mobile sheet. Show precise previews and use the planner layout for rescue proposals.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Use P06 inference with a transparent fallback when unavailable. Map intents to typed capabilities. For compound requests, verify user scope and call existing calculators before planning. Register only working capabilities and distinguish missing dependencies.
@@ -42,6 +47,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Student messages, voice output, CV handling, automatic exams or arbitrary code execution.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] The student can move from a sourced explanation to a confirmed study action, with truthful status for every integrated capability.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.

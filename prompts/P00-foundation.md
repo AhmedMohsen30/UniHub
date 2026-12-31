@@ -24,6 +24,11 @@ Phase P00 of UniHub (D01). Establish a repeatable local starting point with dist
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [01](../docs/design-references/01-dashboard.png), [09](../docs/design-references/09-admin.png), [11](../docs/design-references/11-mobile-dashboard.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Use the brand, fixed left rail, header and account controls for the two role homes. Keep empty homes and the existing public entry flow. P1.5 will consolidate the shared styles.
+Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Inspect current apps, migrations, package managers and commands. Preserve their layout. For missing layers prefer React, Vite and TypeScript, FastAPI, SQLAlchemy, Alembic and isolated PostgreSQL storage.
@@ -43,6 +48,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Catalog, grades, library, AI, deployment and changing the Git layout.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] Another developer can start the local stack, run the seed twice and sign into both role homes using documented commands.
 - [ ] Document and run the real install, migration, seed, startup, lint, type-check, test and build commands for this workspace.

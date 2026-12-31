@@ -22,6 +22,11 @@ Phase P05 of UniHub (D06). Persist a cited answer only after explicit student co
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
+## Visual scope
+
+Read [docs/10-DESIGN-SYSTEM.md](../docs/10-DESIGN-SYSTEM.md) and inspect [12](../docs/design-references/12-mobile-note.png), [03](../docs/design-references/03-reader.png) with the matching HTML/CSS in `docs/design-references/source/` before implementation. Match the private note preview and its source, cancel and confirm controls. Show exactly the payload being saved. Keep the note link usable after reload.
+Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Follow the visual checks in section 5. The images govern presentation only. Keep all behavior, exclusions and tests below.
+
 ## Build
 
 1. Create typed action proposals with owner, source message, exact payload, expected version, expiry and state. Enable save_note only.
@@ -40,6 +45,8 @@ Check the existing contracts and list the files you expect to change briefly. Th
 Flashcard or task writes, automatic actions or public notes.
 
 ## Done when
+
+- [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] One explicit confirmation produces one private note that survives a fresh session.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
