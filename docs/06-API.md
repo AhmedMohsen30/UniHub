@@ -20,6 +20,39 @@ Use the project's current routing convention when present. Examples assume JSON 
 | POST /actions, POST /actions/{id}/confirm, POST /actions/{id}/cancel | Action and source message, then preview ID and revision | Preview, one durable action or cancellation |
 | GET /me/notes | Private query | Owner notes and citations |
 
+### P01 implemented contracts
+
+All routes below use the existing session cookie. `GET /me` retains the P00 account shape.
+Academic IDs are integer primary keys, local to each entity. Revisions start at 1.
+Send decimal values as strings, including percentages. Unknown input fields are rejected.
+
+| Route | Request and response |
+|---|---|
+| GET /catalog | Active departments. Each row has department `id, name`, `faculty_id, faculty, university_id, university` and latest institutional `policy` with `id, version, rules` or null. Personal versions are private. |
+| GET /courses?q= | Optional title/code substring. Rows include `id, revision, code, title, department_id, credits, archived, resource_count`. Students see active courses only. P01 has zero resources. |
+| POST /admin/courses | Super Admin sends `code, title, department_id, credits`. Returns the published row (201). Positive credits have at most two fractional digits. Uppercase code is unique within department including archived records. |
+| PATCH /admin/courses/{id} · POST /admin/courses/{id}/archive | Edit sends the full definition and `expected_revision`. Archive sends only `expected_revision`. Each returns the row with incremented revision. Stale or archived writes return 409. |
+| GET /me/academics · PATCH /me | Student reads null before onboarding. PATCH saves the complete academic profile and creates or selects a term atomically. Send `expected_revision` (0 initially), term fields below, `year` of study, `department_id` or private `other_department`, optional `target_gpa`. First save may include `opening_credits, opening_gpa, opening_points` before the opening term. Reported GPA is an estimate. Exact quality points are independent. Returns profile `id, student_id, revision, current_term_id, opening_term_id` and profile fields. Read institution from the current term. |
+| GET /me/terms · POST /me/terms | POST creates a term without switching profile (201). Send `academic_year` (start year), `season` (fall, spring, summer), `university_id` (null for Other) and `personal_rules` only for Other. Response and list rows include `id, revision, academic_year, season, university_id, policy_id, version, rules`. Institution and policy are fixed for each owner/year/season. A repeated POST, overlapping opening history or changing rules on an existing term returns 409. |
+| GET /me/enrollments · GET /me/enrollments/{id} · POST /me/enrollments | Send `term_id, course_id, course_revision, kind, requirement, credits`. Kind is `official` with catalog credits or `self_study` with zero. Requirement is `mandatory` or `elective`. POST returns the row (201). Rows include submitted fields plus `id, revision, student_id, code, title, attempt, policy_id, policy_snapshot, official_grade`. Snapshot contains `version, rules`. Grade starts null and cannot be submitted here. The server numbers attempts by owner/course/kind in registration order. One registration per owner/course/term. Retries and stale courses return 409. Foreign term or enrollment IDs return 404. |
+
+Policy versions count independently per institution or personal owner. A new term uses the
+latest institutional policy or reuses unchanged personal rules. The following example uses
+inclusive lower bounds through the next band (exclusive), with the top band including 100%.
+Pass and zero must be distinct band boundaries. The final minimum is a percentage of the
+final exam. Repeat accepts `latest`, `highest` or `all`. Rounding accepts `none` or `half_up`.
+
+```json
+{
+  "scale": "4", "pass_percent": "50", "final_min_percent": "0",
+  "repeat": "latest", "rounding": "none",
+  "bands": [
+    {"minimum": "0", "label": "F", "points": "0"},
+    {"minimum": "50", "label": "P", "points": "4"}
+  ]
+}
+```
+
 ### Final score example
 
 POST /me/enrollments/e1/target

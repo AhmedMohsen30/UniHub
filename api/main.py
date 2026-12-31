@@ -1,12 +1,10 @@
-import hashlib
 import secrets
 import time
-from collections.abc import Iterator
 from typing import Annotated, Literal
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import APIRouter, Cookie, Depends, FastAPI, HTTPException, Response
+from fastapi import APIRouter, FastAPI, HTTPException, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
@@ -14,24 +12,16 @@ from sqlalchemy import delete, select, text
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
-from api.db import LoginSession, StudentProfile, User, connect
+from api.academics import router as academics
+from api.auth import COOKIE, TTL, Db, Owner, Token, database, digest, engine
+from api.db import LoginSession, StudentProfile, User
+
+__all__ = ["app", "database", "engine"]
 
 app = FastAPI(title="UniHub")
 api = APIRouter(prefix="/api/v1")
-engine = connect()
 hasher = PasswordHasher()
 dummy_hash = hasher.hash(secrets.token_hex(32))
-COOKIE = "unihub_session"
-TTL = 8 * 3600
-
-
-def database() -> Iterator[Session]:
-    with Session(engine) as db:
-        yield db
-
-
-Db = Annotated[Session, Depends(database)]
-Token = Annotated[str | None, Cookie(alias=COOKIE)]
 
 
 class Credentials(BaseModel):
@@ -46,25 +36,6 @@ class Registration(Credentials):
     ]
     password: str = Field(min_length=10, max_length=128)
     role: Literal["student"] = "student"
-
-
-def digest(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()
-
-
-def current(db: Db, token: Token = None) -> User:
-    if token:
-        user = db.scalar(
-            select(User)
-            .join(LoginSession)
-            .where(LoginSession.token_hash == digest(token), LoginSession.expires_at > time.time())
-        )
-        if user:
-            return user
-    raise HTTPException(401, "signed_out")
-
-
-Owner = Annotated[User, Depends(current)]
 
 
 def account(user: User):
@@ -177,4 +148,5 @@ def admin_home(user: Owner):
     return {"items": []}
 
 
+api.include_router(academics)
 app.include_router(api)

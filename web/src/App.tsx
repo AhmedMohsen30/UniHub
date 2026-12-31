@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import "./style.css";
+import { AcademicWorkspace } from "./AcademicWorkspace";
+import { request } from "./request";
 
 type Account = {
   id: number;
@@ -9,21 +11,11 @@ type Account = {
 };
 type Status = "loading" | "ready" | "offline";
 const path = window.location.pathname;
-const protectedPage = ["/dashboard", "/admin"].includes(path);
+const protectedPage = ["/dashboard", "/admin", "/onboarding"].includes(path);
 const registering = path === "/register";
 
 function go(url: string) {
   window.location.replace(url);
-}
-
-async function request(url: string, method = "GET", body?: object) {
-  return fetch("/api/v1" + url, {
-    method,
-    cache: "no-store",
-    credentials: "same-origin",
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
 }
 
 export default function App() {
@@ -57,7 +49,11 @@ export default function App() {
         } else {
           if (!session.ok) throw Error();
           const account: Account = await session.json();
-          if (path !== account.home) return go(account.home);
+          if (
+            path !== account.home &&
+            !(path === "/onboarding" && account.home === "/dashboard")
+          )
+            return go(account.home);
           const home = await request(account.home);
           if (home.status === 401) return go("/sign-in");
           if (!home.ok) throw Error();
@@ -240,22 +236,16 @@ export default function App() {
               <p className="eyebrow">
                 <bdi>{user.display_name}</bdi>
               </p>
-              <h1>{homeTitle}</h1>
-              <div className="panel">
-                <h2>
-                  {user.home === "/admin"
-                    ? t("Admin activity", "نشاط الإدارة")
-                    : t("Your workspace", "مساحتك")}
-                </h2>
-                <p>
-                  {user.home === "/admin"
-                    ? t(
-                        "No administrative items to review.",
-                        "مفيش عناصر إدارية للمراجعة.",
-                      )
-                    : t("Your dashboard is empty.", "لوحتك فاضية حاليًا.")}
-                </p>
-              </div>
+              <h1>
+                {path === "/onboarding"
+                  ? t("Academic profile", "الملف الدراسي")
+                  : homeTitle}
+              </h1>
+              <AcademicWorkspace
+                admin={user.home === "/admin"}
+                onboarding={path === "/onboarding"}
+                t={t}
+              />
             </section>
           ) : path === "/" ? (
             <section className="landing">

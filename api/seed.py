@@ -1,8 +1,20 @@
 from argon2 import PasswordHasher
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from api.db import StudentProfile, User, connect, setting
+from api.academic_inputs import Rules
+from api.db import (
+    Course,
+    Department,
+    Faculty,
+    PolicyVersion,
+    StudentProfile,
+    University,
+    User,
+    connect,
+    setting,
+)
 
 ACCOUNTS = [
     ("salma@unihub.example", "سلمى Hassan", "student"),
@@ -11,7 +23,45 @@ ACCOUNTS = [
 ]
 
 
+def seed_catalog(db: Session) -> None:
+    def ensure(model, **fields):
+        db.execute(insert(model).values(**fields).on_conflict_do_nothing())
+        return db.scalars(select(model.id).filter_by(**fields)).one()
+
+    university = ensure(University, name="UniHub Demo University")
+    faculty = ensure(Faculty, university_id=university, name="Computing")
+    cs = ensure(Department, faculty_id=faculty, name="Computer Science")
+    ensure(Department, faculty_id=faculty, name="Information Systems")
+    rules = Rules.model_validate(
+        {
+            "scale": "4",
+            "pass_percent": "50",
+            "final_min_percent": "40",
+            "rounding": "none",
+            "repeat": "latest",
+            "bands": [
+                {"minimum": "0", "label": "F", "points": "0"},
+                {"minimum": "50", "label": "D", "points": "1"},
+                {"minimum": "60", "label": "C", "points": "2"},
+                {"minimum": "70", "label": "B", "points": "3"},
+                {"minimum": "85", "label": "A", "points": "4"},
+            ],
+        }
+    )
+    db.execute(
+        insert(PolicyVersion)
+        .values(university_id=university, version=1, rules=rules.model_dump(mode="json"))
+        .on_conflict_do_nothing()
+    )
+    db.execute(
+        insert(Course)
+        .values(department_id=cs, code="CS301", title="Operating Systems", credits=3, demo_key="os")
+        .on_conflict_do_nothing()
+    )
+
+
 def seed(db: Session, password: str) -> int:
+    seed_catalog(db)
     inserted = 0
     for email, name, role in ACCOUNTS:
         statement = insert(User).values(

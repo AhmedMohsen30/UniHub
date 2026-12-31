@@ -11,25 +11,6 @@ from api.db import LoginSession, StudentProfile, User, setting
 from api.seed import ACCOUNTS, seed
 
 
-@pytest.fixture
-def db():
-    with main.engine.connect() as connection:
-        transaction = connection.begin()
-        with Session(bind=connection, join_transaction_mode="create_savepoint") as session:
-            yield session
-        transaction.rollback()
-
-
-@pytest.fixture
-def client(db):
-    main.app.dependency_overrides[main.database] = lambda: db
-    try:
-        with TestClient(main.app) as client:
-            yield client
-    finally:
-        main.app.dependency_overrides.clear()
-
-
 def test_seed_preserves_accounts(db):
     outsider = User(
         email="existing@unihub.example",

@@ -32,12 +32,14 @@ body {
   color: var(--ink);
 }
 button,
+select,
 input {
   font: inherit;
   color: inherit;
 }
 button,
 a,
+select,
 input {
   border-radius: 0.45rem;
 }
@@ -269,7 +271,9 @@ form {
   gap: 1rem;
   margin: 1.5rem 0;
 }
+select,
 input {
+  min-width: 0;
   width: 100%;
   background: var(--canvas);
   border: 1px solid var(--muted);
@@ -285,6 +289,95 @@ input {
 }
 .skip:focus {
   top: 0.5rem;
+}
+.academics {
+  display: grid;
+  gap: 1.25rem;
+  overflow-wrap: anywhere;
+}
+main:has(.academics) {
+  padding-block: clamp(1.5rem, 4vw, 3.2rem);
+  max-width: 72rem;
+}
+main:has(.academics) h1 {
+  font-size: clamp(1.85rem, 4vw, 3.2rem);
+  overflow-wrap: anywhere;
+}
+.academics :is(.panel, fieldset, label, form, .split > *) {
+  min-width: 0;
+}
+.academics .panel {
+  padding: clamp(1rem, 3vw, 2rem);
+  margin: 0;
+}
+.academics h2 {
+  margin: 0.4rem 0;
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+.academics small {
+  display: block;
+  font-size: 0.92rem;
+}
+.academics .actions {
+  margin-top: 0;
+}
+.split {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.fields, .band {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: end;
+  gap: 1rem;
+}
+.band {
+  grid-template-columns: repeat(3, 1fr) auto;
+  margin-bottom: 1rem;
+}
+.academics fieldset, .editor {
+  padding: clamp(0.7rem, 2vw, 1.5rem);
+  margin-inline: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.academics legend, .academics summary {
+  color: var(--accent);
+  font-weight: 650;
+}
+.academics fieldset .fields {
+  margin-block: 0.75rem;
+}
+.academics summary {
+  cursor: pointer;
+}
+.academics article, .academics details {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+.academics [role="alert"] {
+  position: sticky;
+  top: 0.5rem;
+  padding: 0.65rem;
+  background: var(--surface);
+  color: #92400e;
+  border: 1px solid;
+  border-radius: 0.5rem;
+}
+[data-theme="dark"] .academics [role="alert"] {
+  color: #fcd68c;
+}
+@media (max-width: 680px) {
+  .band {
+    grid-template-columns: 1fr;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
 }
 [role="alert"] {
   margin-top: 1rem;
