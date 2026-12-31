@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import "./style.css";
 import { AcademicWorkspace } from "./AcademicWorkspace";
+import { Grades } from "./Grades";
 import { CampusArt } from "./CampusArt";
 import { WorkspaceShell } from "./WorkspaceShell";
 import { ActionLink, Button, Card, Field, PageHeading, StatusMessage } from "./ui";
@@ -14,7 +15,7 @@ type Account = {
 };
 type Status = "loading" | "ready" | "offline";
 const path = window.location.pathname;
-const protectedPage = ["/dashboard", "/admin", "/onboarding"].includes(path);
+const protectedPage = ["/dashboard", "/admin", "/onboarding", "/grades"].includes(path);
 const registering = path === "/register";
 
 function go(url: string) {
@@ -53,7 +54,7 @@ export default function App() {
           const account: Account = await session.json();
           if (
             path !== account.home &&
-            !(path === "/onboarding" && account.home === "/dashboard")
+            !(["/onboarding", "/grades"].includes(path) && account.home === "/dashboard")
           )
             return go(account.home);
           const home = await request(account.home);
@@ -156,7 +157,7 @@ export default function App() {
   const title = user
     ? path === "/onboarding"
       ? t("Academic profile", "الملف الدراسي")
-      : homeTitle
+      : path === "/grades" ? t("Courses and grades › Final calculator", "المواد والدرجات ‹ حاسبة الفاينل") : homeTitle
     : t("University workspace", "مساحة الجامعة");
 
   return (
@@ -183,6 +184,8 @@ export default function App() {
             {t("Retry", "حاول تاني")}
           </Button>
         </Card>
+      ) : user && path === "/grades" ? (
+        <Grades t={t} />
       ) : user ? (
         <section>
           <PageHeading>{title}</PageHeading>

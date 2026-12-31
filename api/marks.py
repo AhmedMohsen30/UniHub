@@ -1,0 +1,77 @@
+from decimal import Decimal
+
+from fastapi import APIRouter, HTTPException
+from sqlalchemy import delete, select
+
+from api.academics import EnrollmentView, Student, term_for
+from api.auth import Db
+from api.db import Enrollment, MarkComponent
+from api.final_score import Distribution, SavedComponent, Target, final_score, number
+
+router = APIRouter(prefix="/me/enrollments/{enrollment_id}")
+
+
+def attempt(
+    db: Db, owner: int, enrollment_id: int, revision: int | None = None, *, write: bool = False
+) -> Enrollment:
+    # Readers hold a shared lock until all components of the same revision are read.
+    row = db.scalar(
+        select(Enrollment)
+        .filter_by(student_id=owner, id=enrollment_id)
+        .with_for_update(read=not write)
+    )
+    if not row:
+        raise HTTPException(404, "unknown_enrollment")
+    if row.kind != "official":
+        raise HTTPException(422, "official_only")
+    if revision is not None and revision != row.revision:
+        raise HTTPException(409, "stale")
+    return row
+
+
+def components_for(db: Db, row: Enrollment) -> list[SavedComponent]:
+    rows = db.scalars(
+        select(MarkComponent).filter_by(enrollment_id=row.id).order_by(MarkComponent.id)
+    )
+    return [SavedComponent.model_validate(c, from_attributes=True) for c in rows]
+
+
+def sheet(db: Db, row: Enrollment) -> dict:
+    components = components_for(db, row)
+    return {
+        "enrollment": EnrollmentView.model_validate(row),
+        "season": term_for(db, row.student_id, row.term_id).season,
+        "revision": row.revision,
+        "total": number(sum((c.maximum for c in components), start=Decimal(0)))
+        if components
+        else None,
+        "components": [c.model_dump(mode="json") for c in components],
+        "summary": final_score(components, row.policy_snapshot),
+    }
+
+
+@router.get("/marks")
+def read_marks(db: Db, user: Student, enrollment_id: int):
+    return sheet(db, attempt(db, user.id, enrollment_id))
+
+
+@router.put("/marks")
+def save_marks(db: Db, user: Student, enrollment_id: int, body: Distribution):
+    row = attempt(db, user.id, enrollment_id, body.expected_revision, write=True)
+    db.execute(delete(MarkComponent).where(MarkComponent.enrollment_id == row.id))
+    db.add_all(MarkComponent(enrollment_id=row.id, **c.model_dump()) for c in body.components)
+    row.revision += 1
+    db.flush()
+    result = sheet(db, row)
+    db.commit()
+    return result
+
+
+@router.post("/target")
+def preview(db: Db, user: Student, enrollment_id: int, body: Target):
+    row = attempt(db, user.id, enrollment_id, body.revision)
+    try:
+        result = final_score(components_for(db, row), row.policy_snapshot, body)
+    except ValueError as exc:
+        raise HTTPException(422, "unknown_band") from exc
+    return {**result, "revision": row.revision}

@@ -38,7 +38,7 @@ function NavigationItem({ href, label, current, icon }: {
   href: string;
   label: string;
   current: boolean;
-  icon: "home" | "dashboard" | "book";
+  icon: "home" | "dashboard" | "book" | "cap";
 }) {
   return (
     <a className="nav-item" href={href} aria-label={label} aria-current={current ? "page" : undefined}>
@@ -79,6 +79,9 @@ function Rail({ t, direction, user, path, busy, onLogout, folded, onFold, compac
       <nav id="workspace-nav" aria-label={t("Workspace", "مساحة العمل")}>
         <p className="rail-caption rail-label" aria-hidden="true">{t("Workspace", "مساحتي")}</p>
         <NavigationItem href={href} current={path === href} label={label} icon={admin ? "book" : user ? "dashboard" : "home"} />
+        {path === "/grades" && user && !admin && (
+          <NavigationItem href="#main" current label={t("Courses and grades", "المواد والدرجات")} icon="cap" />
+        )}
       </nav>
       {user && (
         <div className="rail-footer">
@@ -172,7 +175,12 @@ export function WorkspaceShell(props: ShellProps) {
       {compact && (
         <dialog id="workspace-menu" className="navigation-drawer" ref={drawer} aria-label={drawerLabel}
           onClose={() => { setMenuOpen(false); openButton.current?.focus(); }}
-          onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+          onClick={(event) => {
+            if (event.target === event.currentTarget ||
+                (event.target instanceof Element && event.target.closest('a[href="#main"]'))) {
+              event.currentTarget.close();
+            }
+          }}>
           <button ref={closeButton} type="button" className="button button-icon drawer-close"
             aria-label={t("Close navigation", "اقفل قائمة التنقل")} onClick={() => drawer.current?.close()}>
             <Icon name="close" />

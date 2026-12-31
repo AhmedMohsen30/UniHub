@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from api.academics import router as academics
 from api.auth import COOKIE, TTL, Db, Owner, Token, database, digest, engine
 from api.db import LoginSession, StudentProfile, User
+from api.marks import router as marks
 
 __all__ = ["app", "database", "engine"]
 
@@ -149,4 +150,5 @@ def admin_home(user: Owner):
 
 
 api.include_router(academics)
+api.include_router(marks)
 app.include_router(api)

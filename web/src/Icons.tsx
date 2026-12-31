@@ -2,6 +2,12 @@ import type { ReactNode } from "react";
 
 // Lucide paths, distributed with public/licenses/LICENSE-lucide-static.txt.
 const shapes = {
+  cap: <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5" />,
+  policy: <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8" />,
+  arrow: <path d="m12 19-7-7 7-7M19 12H5" />,
+  lock: <><circle cx="12" cy="16" r="1" /><rect x="3" y="10" width="18" height="12" rx="2" /><path d="M7 10V7a5 5 0 0 1 10 0v3" /></>,
+  info: <><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></>,
+  available: <><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></>,
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   close: <path d="m18 6-12 12M6 6l12 12" />,
   rail: <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18" /></>,

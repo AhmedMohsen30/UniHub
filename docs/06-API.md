@@ -67,6 +67,38 @@ POST /me/enrollments/e1/target
 
 For `just_pass` omit value. Other results include `pending` with missing component IDs, `impossible` with a reason and `complete` with actual outcome. No target is calculated by default.
 
+### P02 implemented contracts
+
+Use an integer enrollment ID under `/me/enrollments/{id}`. The student must own the
+official enrollment. Foreign IDs return 404, other roles 403, self-study 422. Reads
+and previews share the enrollment revision with writes. Stale requests return 409.
+
+- `GET /marks` returns `enrollment, season, revision, total, components, summary`.
+  The empty sheet has a null total. The summary includes coursework, pass and exam
+  limits, rounding, passing band labels and any unresolved component IDs. A ready
+  sheet has no calculated target.
+- `PUT /marks` replaces the entire distribution and returns the new sheet. Send
+  `expected_revision`, the declared `total` and 1–100 components, with exactly one
+  final. Each component has `name, maximum, earned, state, step, minimum, is_final`.
+  The minimum defaults to zero. Send decimal strings with up to eight integer and
+  four fractional digits. Maximum and graded marks must align to the step.
+  `graded` requires a mark, including zero. Use null for `pending` or `exempt`.
+  Component IDs belong to a revision. Omit them on replacement.
+- `POST /target` accepts the example above or a band label such as
+  `{"kind":"band","value":"A","revision":2}` or `{"kind":"just_pass","revision":2}`.
+  The actual `policyVersion` is the snapshot version number. Percentages have at
+  most two decimal places. A lower target is raised to passing and flagged by
+  `passFloorApplied`. The saved `half_up` rounds the combined total to the nearest
+  whole point before comparison. Component minima apply to raw marks.
+
+An attainable preview returns the first allowed `requiredFinal`. An impossible
+maximum returns the full requirement and `shortfall`. Failed `hurdles` identify
+components and individual shortfalls. Pending `missing` and `exempt` IDs need
+marks or an explicitly revised distribution. An unsupported policy has no estimate.
+A complete distribution returns `actualPoints, actualBand, passed, finalShortfall`.
+The band describes the points earned. Eligibility also requires all minima.
+These endpoints leave the enrollment's separate `official_grade` untouched.
+
 ### In-context assistant example
 
 ```json

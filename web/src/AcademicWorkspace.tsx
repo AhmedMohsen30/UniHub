@@ -352,6 +352,11 @@ function History({ data, t }: Props) {
               {t("Attempt", "المحاولة")} <bdi dir="ltr">{e.attempt}</bdi>{" "}
               {e.official_grade && <bdi dir="ltr">{e.official_grade}</bdi>}
             </small>
+            {e.kind === "official" && (
+              <a className="calculator-link" href={"/grades?enrollment=" + e.id}>
+                {t("Calculator", "الحاسبة")} <Icon name="arrow" size={17} />
+              </a>
+            )}
           </article>
         ))}
       </div>

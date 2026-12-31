@@ -9,11 +9,13 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Numeric,
     String,
     UniqueConstraint,
     create_engine,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -186,4 +188,26 @@ class Enrollment(Record, Base):
             "(kind = 'official' AND credits > 0) OR "
             "(kind = 'self_study' AND credits = 0 AND official_grade IS NULL)"
         ),
+    )
+
+
+class MarkComponent(Base):
+    __tablename__ = "mark_components"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    enrollment_id: Mapped[int] = mapped_column(ForeignKey("enrollments.id"), index=True)
+    name: Mapped[str] = mapped_column(String(100))
+    maximum: Mapped[Decimal] = mapped_column(Numeric(12, 4))
+    earned: Mapped[Decimal | None] = mapped_column(Numeric(12, 4))
+    state: Mapped[str]
+    step: Mapped[Decimal] = mapped_column(Numeric(12, 4))
+    minimum: Mapped[Decimal] = mapped_column(Numeric(12, 4))
+    is_final: Mapped[bool]
+    __table_args__ = (
+        CheckConstraint("maximum > 0 AND step > 0 AND mod(maximum, step) = 0"),
+        CheckConstraint("minimum BETWEEN 0 AND maximum"),
+        CheckConstraint(
+            "(state = 'graded' AND earned IS NOT NULL AND earned BETWEEN 0 AND maximum "
+            "AND mod(earned, step) = 0) OR (state IN ('pending', 'exempt') AND earned IS NULL)"
+        ),
+        Index("one_final", "enrollment_id", unique=True, postgresql_where=text("is_final")),
     )
