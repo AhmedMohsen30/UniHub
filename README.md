@@ -1,5 +1,51 @@
 # UniHub | دليل البرومبتات
 
+## تشغيل ديمو P00 محليًا
+
+من جذر المشروع في PowerShell على Windows، استخدم PostgreSQL 18 (أدوات السيرفر ومنها `initdb`)، وuv، وNode.js مع npm. النسخ المستخدمة موجودة في [سجل التشغيل](docs/PROGRESS.md). السكربت بيعمل قاعدة مستقلة على الجهاز وبيولّد كلمات سر محلية في `.env`. لو PostgreSQL في مسار مختلف، مرّر `-PgBin 'D:\PostgreSQL\18\bin'` للسكربت.
+
+```powershell
+uv sync --locked --python 3.11
+npm.cmd --prefix web ci
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/database.ps1
+uv run --locked alembic upgrade head
+uv run --locked python -m api.seed
+uv run --locked python -m api.seed
+uv run --locked uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+في طرفية تانية من نفس المجلد شغّل `npm.cmd --prefix web run dev` وافتح [UniHub](http://127.0.0.1:5173). سجّل بحساب طالب جديد أو استخدم حسابات الديمو. هتلاقي كلمة سر الديمو تحت `UNIHUB_SEED_PASSWORD` في `.env` على جهازك.
+
+| الحساب | الصفحة بعد الدخول |
+|---|---|
+| `salma@unihub.example` أو `omar@unihub.example` | `/dashboard` |
+| `admin@unihub.example` | `/admin` |
+
+جرّب العربي والوضع الداكن واعمل تحديث للصفحة، وبعدها اخرج وادخل بالدور التاني. تقدر تراجع [حالة الـAPI](http://127.0.0.1:8000/api/v1/health) و[اتصال قاعدة البيانات](http://127.0.0.1:8000/api/v1/health/db). لإيقاف الديمو اضغط Ctrl+C في طرفيتي الويب والـAPI وشغّل سكربت قاعدة البيانات بنفس الأمر مع `-Stop`. إعادة التشغيل بتحافظ على البيانات.
+
+### اختبارات P00
+
+شغّل الأوامر دي من جذر المشروع في طرفية منفصلة. وضع الاختبار بيستخدم `.env.test` وقاعدة `unihub_test` على بورت 55433. Playwright بيشغّل الـAPI على 8001 والويب على 5174 أثناء الاختبار.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/database.ps1 -Mode test
+$env:UNIHUB_MODE = 'test'
+uv run --locked alembic upgrade head
+uv run --locked python -m api.seed
+uv run --locked ruff check api
+uv run --locked mypy
+uv run --locked pytest -q
+npm.cmd --prefix web run lint
+npm.cmd --prefix web run typecheck
+npm.cmd --prefix web run build
+Push-Location web
+npx.cmd playwright install chromium --only-shell
+Pop-Location
+npm.cmd --prefix web test
+Remove-Item Env:UNIHUB_MODE
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/database.ps1 -Mode test -Stop
+```
+
 الحزمة دي فيها 20 برومبت للتنفيذ، موزعين على 3 مراحل تسليم. كل برومبت لمحادثة واحدة في Codex. الحزمة فيها المواصفات وبيانات تجريبية. كود التطبيق ونتائج التدريب بييجوا مع التنفيذ.
 
 ## ابدأ من هنا
