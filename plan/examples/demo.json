@@ -1,0 +1,161 @@
+{
+  "fixture": "UniHub · synthetic engineering examples only",
+  "policy": "demo-v1, additive raw points, no rounding before eligibility, null targetPercent means Just Pass",
+  "components": [
+    {
+      "name": "Midterm",
+      "max": 20,
+      "earned": 15
+    },
+    {
+      "name": "Assignments",
+      "max": 10,
+      "earned": 8
+    },
+    {
+      "name": "Practical",
+      "max": 10,
+      "earned": 7
+    }
+  ],
+  "gradeCases": [
+    {
+      "id": "G01",
+      "total": 100,
+      "earned": 30,
+      "finalMax": 60,
+      "passPoints": 50,
+      "finalMinimum": 0,
+      "step": 1,
+      "targetPercent": 85,
+      "pending": [],
+      "expected": 55
+    },
+    {
+      "id": "G02",
+      "total": 100,
+      "earned": 30,
+      "finalMax": 60,
+      "passPoints": 50,
+      "finalMinimum": 24,
+      "step": 1,
+      "targetPercent": null,
+      "pending": [],
+      "expected": 24
+    },
+    {
+      "id": "G03",
+      "total": 100,
+      "earned": 30,
+      "finalMax": 60,
+      "passPoints": 50,
+      "finalMinimum": 0,
+      "step": 1,
+      "targetPercent": 95,
+      "pending": [],
+      "expected": "impossible"
+    },
+    {
+      "id": "G04",
+      "total": 150,
+      "earned": 47,
+      "finalMax": 90,
+      "passPoints": 75,
+      "finalMinimum": 0,
+      "step": 1,
+      "targetPercent": 75,
+      "pending": [],
+      "expected": 66
+    },
+    {
+      "id": "G05",
+      "total": 100,
+      "earned": 22,
+      "finalMax": 60,
+      "passPoints": 50,
+      "finalMinimum": 0,
+      "step": 1,
+      "targetPercent": 85,
+      "pending": [
+        "Assignments"
+      ],
+      "expected": "pending"
+    },
+    {
+      "id": "G06",
+      "total": 100,
+      "earned": 30,
+      "finalMax": 60,
+      "passPoints": 50,
+      "finalMinimum": 0,
+      "step": 0.5,
+      "targetPercent": 85.2,
+      "pending": [],
+      "expected": 55.5
+    },
+    {
+      "id": "G07",
+      "total": 100,
+      "earned": 30,
+      "finalMax": 60,
+      "passPoints": 50,
+      "finalMinimum": 0,
+      "step": 1,
+      "targetPercent": 90,
+      "pending": [],
+      "expected": 60
+    },
+    {
+      "id": "G08",
+      "total": 100,
+      "earned": 40,
+      "finalMax": 60,
+      "passPoints": 40,
+      "finalMinimum": 0,
+      "step": 1,
+      "targetPercent": null,
+      "pending": [],
+      "expected": 0
+    }
+  ],
+  "source": {
+    "title": "Operating Systems · A circular wait",
+    "resourceId": "lab",
+    "version": 1,
+    "attribution": "Original UniHub synthetic example. No university affiliation.",
+    "pages": [
+      {
+        "page": 1,
+        "passageId": "p1",
+        "text": "A process can hold a resource while requesting another. In this example, process A holds the printer and asks for the scanner."
+      },
+      {
+        "page": 2,
+        "passageId": "p2",
+        "text": "Circular wait means each process in a cycle waits for a resource held by the next process. Here A waits for the scanner held by B, while B waits for the printer held by A."
+      }
+    ]
+  },
+  "evidenceCases": [
+    {
+      "question": "What does circular wait mean here?",
+      "page": 2,
+      "expected": "grounded"
+    },
+    {
+      "question": "يعني إيه Circular Wait في المثال ده؟",
+      "page": 2,
+      "expected": "grounded"
+    },
+    {
+      "question": "Which device does A hold?",
+      "page": 1,
+      "expected": "grounded"
+    },
+    {
+      "question": "What is the optimal CPU time quantum?",
+      "page": null,
+      "expected": "insufficient_evidence"
+    }
+  ]
+}
