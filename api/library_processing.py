@@ -4,6 +4,8 @@ import io
 import logging
 import os
 import re
+from collections import Counter
+from collections.abc import Sequence
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -17,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from api.auth import engine
 from api.db import ROOT, Passage, ProcessingJob, ResourceVersion, mode, settings
+from api.passage_text import sentences
 
 PROCESSOR = "pdfium-v1"
 MAX_BYTES = 20 * 1024 * 1024
@@ -82,7 +85,7 @@ def extract(path: Path, version_id: int, title: str):
                 raw = text_page.get_text_bounded().replace("\x00", "")
             lines = [" ".join(line.split()) for line in raw.splitlines() if line.strip()]
             body = "\n".join(lines)
-            if sum(character.isalpha() for character in body) < 8:
+            if not body:
                 continue
             number = index + 1
             first_label = next(
@@ -105,6 +108,90 @@ def extract(path: Path, version_id: int, title: str):
                 )
             )
     return labels, passages
+
+
+PAGE_NUMBER = re.compile(
+    r"^[\W_]*(?:(?:page|p\.?|صفحة|الصفحة)\s*)?\d+(?:\s*(?:of|/|من)\s*\d+)?[\W_]*$", re.IGNORECASE
+)
+
+
+def lesson_text(passages: Sequence[Passage]) -> dict[int, str]:
+    """Re-evaluate the original text layer, including rows processed before P04."""
+
+    def key(line: str) -> str:
+        return re.sub(r"\d+", "#", line.casefold())
+
+    pages = {
+        p.page: [line for line in p.body.splitlines() if not PAGE_NUMBER.fullmatch(line)]
+        for p in passages
+    }
+    # Count distinct physical pages, never repeated occurrences within one page.
+    counts = Counter(
+        item for lines in pages.values() for item in {key(s) for s in lines[:2] + lines[-2:]}
+    )
+    result = {}
+    for number, lines in pages.items():
+        body = "\n".join(
+            line for i, line in enumerate(lines) if 2 <= i < len(lines) - 2 or counts[key(line)] < 2
+        )
+        if sum(ch.isalpha() for ch in body) >= 8:
+            result[number] = body
+    return result
+
+
+def page_warnings(labels: Sequence[str | None], passages: Sequence[Passage]) -> dict[int, str]:
+    usable = lesson_text(passages)
+    present = {
+        row.page
+        for row in passages
+        if sum(ch.isalpha() for ch in row.body) >= 8
+        or all(PAGE_NUMBER.fullmatch(line) for line in row.body.splitlines())
+    }
+    return {
+        page: "boilerplate" if page in present else "text_missing"
+        for page in range(1, len(labels) + 1)
+        if page not in usable
+    }
+
+
+def highlight_regions(key: str, number: int, body: str) -> list[dict]:
+    """Percentage rectangles on the same PDF as the reader. Text view is the fallback."""
+    regions = []
+    try:
+        with (
+            pdfium_lock,
+            closing(PdfDocument(academic_file(key))) as document,
+            closing(document[number - 1]) as page,
+            closing(page.get_textpage()) as text,
+        ):
+            if page.get_rotation() or len(body) > 16000:
+                return []
+            x0, y0, x1, y1 = page.get_bbox()
+            for sentence in dict.fromkeys(sentences(body)):
+                if not 8 <= len(sentence) <= 700:
+                    continue
+                with closing(text.search(sentence, match_case=True)) as search:
+                    match = search.get_next()
+                if not match:
+                    continue
+                boxes = []
+                for i in range(text.count_rects(*match)):
+                    left, bottom, right, top = text.get_rect(i)
+                    boxes.append(
+                        [
+                            100 * (left - x0) / (x1 - x0),
+                            100 * (y1 - top) / (y1 - y0),
+                            100 * (right - left) / (x1 - x0),
+                            100 * (top - bottom) / (y1 - y0),
+                        ]
+                    )
+                if boxes:
+                    regions.append({"text": sentence, "boxes": boxes})
+                if len(regions) == 60:
+                    break
+    except (PdfiumError, OSError, ValueError, IndexError, ZeroDivisionError):
+        return []
+    return regions
 
 
 def page_png(key: str, physical_page: int) -> bytes:
@@ -175,7 +262,7 @@ def process_job(db: Session, version_id: int) -> None:
     version.revision += 1
     if problem:
         job.status, job.error = "failed", problem
-    elif len(passages) < len(labels):
+    elif page_warnings(labels, passages):
         job.status, job.error = "held", "text_missing"
     else:
         job.status = "ready"

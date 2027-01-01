@@ -117,7 +117,7 @@ main[dir="rtl"] .library-back svg { transform: scaleX(-1); }
 }
 .library-with-contents { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
 .library-reader-section .library-heading { margin-bottom: 4px; }
-.library-reader { padding: 18px 27px 24px; gap: 16px; }
+.library-reader { padding: 17px 27px 17px; gap: 16px; }
 .library-heading .library-identity h1 { font-size: 21px; }
 .library-toolbar {
   display: flex;

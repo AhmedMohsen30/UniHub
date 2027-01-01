@@ -297,3 +297,18 @@ class LibraryBookmark(Base):
     # Zero anchors a browse-only link, which has no physical page.
     page: Mapped[int] = mapped_column(primary_key=True)
     __table_args__ = (CheckConstraint("page >= 0"),)
+
+
+class Conversation(Record, Base):
+    __tablename__ = "conversations"
+    student_id: Mapped[int] = mapped_column(ForeignKey("student_profiles.user_id"), unique=True)
+
+
+class Exchange(Record, Base):
+    """One atomic question and reply. References retain the P03 composite locator."""
+
+    __tablename__ = "exchanges"
+    conversation_id: Mapped[int] = mapped_column(ForeignKey("conversations.id"), index=True)
+    question: Mapped[dict] = mapped_column(JSONB)
+    reply: Mapped[dict] = mapped_column(JSONB)
+    retrieval: Mapped[dict] = mapped_column(JSONB)

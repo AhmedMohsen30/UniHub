@@ -9,7 +9,8 @@ export default defineConfig({
       command:
         "uv run --locked uvicorn api.main:app --host 127.0.0.1 --port 8001",
       cwd: "..",
-      env: { UNIHUB_MODE: "test" },
+      env: { UNIHUB_MODE: "test", UNIHUB_PROVIDER_MODE:
+        process.env.UNIHUB_DESIGN_APP === "1" ? "extractive" : "unavailable" },
       url: "http://127.0.0.1:8001/api/v1/health/db",
     },
     {

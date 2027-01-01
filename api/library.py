@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from api.academics import Student
 from api.auth import Db
 from api.db import Course, LibraryBookmark, Passage, Resource, ResourceVersion, University
-from api.library_processing import academic_file, page_png
+from api.library_processing import academic_file, highlight_regions, lesson_text, page_png
 
 router = APIRouter()
 AVAILABLE = ("published", "superseded")
@@ -194,8 +194,12 @@ def open_page(db: Db, user: Student, resource_id: Ref, version: Ref, page: Ref):
     if passage is None:
         raise HTTPException(404, "source_unavailable")
     bookmark = db.get(LibraryBookmark, (user.id, record.id, page))
+    body = lesson_text(passages).get(page)
     return {
         **version_view(record, course, institution),
+        "highlights": highlight_regions(record.file_key, page, body)
+        if record.file_key and body
+        else [],
         "page": page,
         "passage": {**passage_view(passage, record), "text": passage.body},
         "outline": [passage_view(row, record) for row in passages],

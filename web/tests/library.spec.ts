@@ -55,6 +55,13 @@ test("reviews and publishes a physical PDF, browse-only link, and held scan", as
     await student.reload();
     const paper = student.getByAltText("Physical page 2");
     await expect.poll(() => paper.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    await student.getByRole("textbox", { name: "Question" }).fill("Explain circular wait");
+    await student.getByRole("button", { name: "Send", exact: true }).click();
+    await expect(student.getByText("Generation is unavailable.")).toBeVisible();
+    await expect(student.getByText("Search excerpts")).toBeVisible();
+    await expect(student.locator(".chat-turn q")).toContainText("each process in a cycle");
+    await expect(student.locator(".source-chip")).toHaveAttribute("href", readPath(id));
+    await student.screenshot({ path: info.outputPath("search-excerpts.png"), fullPage: true });
     await student.getByRole("button", { name: "Text view" }).click();
     await expect(student.locator(".library-page-text")).toContainText("Circular wait means");
     await student.getByRole("button", { name: "Bookmark page" }).click();
@@ -64,6 +71,7 @@ test("reviews and publishes a physical PDF, browse-only link, and held scan", as
     expect((await downloading).suggestedFilename()).toBe(`unihub-${id}-v1.pdf`);
     await student.getByRole("button", { name: "Previous page" }).click();
     await expect(student.locator(".library-page-text")).toContainText("A process can hold a resource");
+    await expect(student.getByText("Search excerpts")).toBeVisible();
     await student.getByRole("button", { name: "Next page" }).click();
     await expect(student.locator(".library-page-text")).toContainText("Circular wait means");
 
@@ -77,6 +85,9 @@ test("reviews and publishes a physical PDF, browse-only link, and held scan", as
     await student.getByRole("link", { name: "Open reader" }).click();
     await expect(student).toHaveURL(readPath(id));
     await expect(student.getByText("Earlier published version")).toBeVisible();
+    await student.locator(".source-chip").click();
+    await expect(student).toHaveURL(readPath(id));
+    await expect(student.getByText("Earlier published version")).toBeVisible();
     await admin.goto(adminPath(id));
     await admin.getByRole("button", { name: "Revoke student access" }).click();
     await expect(admin.getByText("Revoked", { exact: true })).toBeVisible();
@@ -84,6 +95,10 @@ test("reviews and publishes a physical PDF, browse-only link, and held scan", as
     await expect(student.getByRole("alert")).toContainText("This source or page is unavailable");
     await student.goto(readPath(id, 2));
     await expect(student.getByAltText("Physical page 2")).toBeVisible();
+    await expect(student.getByText("This source is no longer available.")).toBeVisible();
+    await expect(student.locator(".chat-turn q")).toHaveCount(0);
+    await student.locator(".source-chip").click();
+    await expect(student.getByRole("alert")).toContainText("This source or page is unavailable");
 
     const heldId = await draft(admin, course.id, "A scanned page " + course.code, {
       name: "scan.pdf", mimeType: "application/pdf", buffer: scanPdf(),

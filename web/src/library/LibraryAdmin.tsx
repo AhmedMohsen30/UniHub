@@ -162,6 +162,7 @@ export function ResourceReview({ t, resourceId, version }: { t: Translate; resou
   const namesByLanguage = options(t).language as Record<string, string>;
   const physical = Math.min(Math.max(1, Math.trunc(page)), Math.max(data?.page_count ?? 0, 1));
   const passage = data?.pages.find(row => row.page === physical);
+  const warnings = Object.entries(data?.warnings ?? {});
   function turn(number: number) {
     setPage(number);
     window.history.replaceState(null, "", "?page=" + number);
@@ -214,6 +215,22 @@ export function ResourceReview({ t, resourceId, version }: { t: Translate; resou
               {data.status === "review" && <Icon name="clock" size={15} />}{names[data.status]}
             </span>
           </div>
+          {(warnings.length > 0 || data.job.error) && <StatusMessage tone="error">
+            {libraryError(t, data.job.error ?? "text_missing")}
+            {warnings.length > 0 && <>
+              <p>{t("These pages cannot support answers until readable text is reviewed and published.",
+                "الصفحات دي مش هتستخدم في الإجابات لحد ما يتراجع نص مقروء ويتنشر.")}</p>
+              {(["boilerplate", "text_missing"] as const).map(reason => {
+                const pages = warnings.filter(([, value]) => value === reason).map(([page]) => page);
+                return pages.length > 0 && <p key={reason}>
+                  {reason === "boilerplate"
+                    ? t("Only repeated headers, footers or page numbers", "عناوين أو تذييل متكرر أو أرقام صفحات بس")
+                    : t("Missing or too little text", "النص مفقود أو غير كافي")}
+                  {" · "}{t("Pages", "الصفحات")} <bdi>{pages.join(", ")}</bdi>
+                </p>;
+              })}
+            </>}
+          </StatusMessage>}
           {data.page_count > 0 && <>
             <div className="library-between">
               <strong>{t("Extracted page", "الصفحة المستخرجة")}</strong>
@@ -230,7 +247,6 @@ export function ResourceReview({ t, resourceId, version }: { t: Translate; resou
             {data.format === "link" && <StatusMessage>{t("Browse only. There is no reviewed page text.", "للتصفح فقط. مفيش نص صفحات مُراجع.")}</StatusMessage>}
           </div>}
           {pending && <StatusMessage live>{names[data.job.status]}</StatusMessage>}
-          {data.job.error && <StatusMessage tone="error">{libraryError(t, data.job.error)}</StatusMessage>}
           <div className="library-identity library-provenance"><Icon name="info" size={18} />
             <small><bdi>{[data.institution, data.attribution].filter(Boolean).join(" · ")}</bdi></small>
           </div>
@@ -241,9 +257,9 @@ export function ResourceReview({ t, resourceId, version }: { t: Translate; resou
             <div><dt>{t("Course", "المادة")}</dt><dd><bdi>{data.course}</bdi></dd></div>
             <div><dt>{t("Language", "اللغة")}</dt><dd>{namesByLanguage[data.language]}</dd></div>
             <div><dt>{t("Text extraction", "استخراج النص")}</dt><dd>
-              <Badge muted={data.job.status !== "ready" || !data.page_count}>
-                {data.job.status === "ready" && data.page_count > 0 && <Icon name="available" size={14} />}
-                {data.page_count ? <><bdi>{data.pages.length}</bdi> {t("of", "من")} <bdi>{data.page_count}</bdi> {t("pages", "صفحة")}</>
+              <Badge muted={data.job.status !== "ready" || !data.page_count || !!warnings.length}>
+                {data.job.status === "ready" && data.page_count > 0 && !warnings.length && <Icon name="available" size={14} />}
+                {data.page_count ? <><bdi>{data.page_count - warnings.length}</bdi> {t("of", "من")} <bdi>{data.page_count}</bdi> {t("pages", "صفحة")}</>
                   : data.format === "link" ? t("Browse only", "للتصفح فقط") : names[data.job.status]}
               </Badge>
             </dd></div>
@@ -254,7 +270,7 @@ export function ResourceReview({ t, resourceId, version }: { t: Translate; resou
             </Badge></dd></div>
           </dl>
           {problem && <StatusMessage tone="error">{libraryError(t, problem)}</StatusMessage>}
-          {data.status === "review" && <>
+          {data.status === "review" && !warnings.length && <>
             {passage && <OutlineEditor key={physical} passage={passage} t={t}
               onSave={fields => mutate(`/pages/${physical}/outline`, "PUT", {
                 ...Object.fromEntries(fields), expected_revision: data.revision,
@@ -268,11 +284,11 @@ export function ResourceReview({ t, resourceId, version }: { t: Translate; resou
               {t("Approve version", "وافق على الإصدار")} <bdi>{data.version}</bdi>
             </Button>
           </>}
-          {data.status === "approved" && <Button variant="primary" disabled={busy} onClick={() => action("publish")}>
+          {data.status === "approved" && !warnings.length && <Button variant="primary" disabled={busy} onClick={() => action("publish")}>
             {t("Publish version", "انشر الإصدار")} <bdi>{data.version}</bdi>
           </Button>}
           {["review", "approved"].includes(data.status) && <Button disabled={busy} onClick={() => action("return")}>{t("Return to draft", "رجّع للمسودة")}</Button>}
-          {data.status === "draft" && data.job.status === "ready" && <Button variant="primary" disabled={busy} onClick={() => action("review")}>{t("Send to review", "ابعته للمراجعة")}</Button>}
+          {data.status === "draft" && data.job.status === "ready" && !warnings.length && <Button variant="primary" disabled={busy} onClick={() => action("review")}>{t("Send to review", "ابعته للمراجعة")}</Button>}
           {data.format === "pdf" && data.job.retryable && <Button disabled={busy} onClick={() => action("retry")}>{t("Retry extraction", "أعد الاستخراج")}</Button>}
           {(data.status === "published" || data.status === "superseded") && <Button disabled={busy} onClick={() => action("revoke")}>{t("Revoke student access", "الغي وصول الطلاب")}</Button>}
           {data.latest && data.format === "pdf" && !pending && data.status !== "review" && <details className="library-reprocess">

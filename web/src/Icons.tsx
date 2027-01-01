@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 
 // Lucide paths, distributed with public/licenses/LICENSE-lucide-static.txt.
 const shapes = {
+  sparkles: <><path d="m10 4 1.5 5.5L17 11l-5.5 1.5L10 18l-1.5-5.5L3 11l5.5-1.5zM19 2v5m-2.5-2.5h5M5 17v5m-2.5-2.5h5" /></>,
+  enlarge: <path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6m0 6 6-6m6-6 6-6M3 3l6 6m6 6 6 6" />,
+  send: <path d="M12 20V4m-7 7 7-7 7 7" />,
   cap: <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5" />,
   policy: <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8" />,
   arrow: <path d="m12 19-7-7 7-7M19 12H5" />,

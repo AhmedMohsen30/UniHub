@@ -124,17 +124,53 @@ display metadata. Publishing swaps the current search version in a single transa
 and keeps the earlier version's file and passage identity until explicitly revoked.
 Student-facing page URLs use `/library/{id}/versions/{version}/pages/{page}`.
 
+## P04 implemented contracts
+
+Migration `0005_assistant` adds one conversation per student and atomic exchanges.
+The reader panel and full chat share the same ID. A new page supplies a new context
+each time. The API never uses prior questions or selections as academic evidence.
+
+| Method and path under `/api/v1` | Result |
+|---|---|
+| `POST /conversations` | No body. Create or resume the signed-in student's thread (201, `{id}`). |
+| `GET /conversations/{id}/messages?before={messageId}` | Up to 30 exchanges, oldest first within the batch. Use the returned `before` cursor until null. |
+| `POST /conversations/{id}/messages` | Store a question and its read-only reply (201). Each exchange returns `messageId, question, state, text, citations, excerpts`. Foreign thread IDs return 404 for both methods. Super Admin receives 403. |
+| `GET /health/assistant` | Local file write probe, extraction job counts by status and generator mode/readiness. Ollama checks local model availability. This does not measure answer quality. |
+
 ### In-context assistant example
 
 ```json
-{"text":"What does circular wait mean here?","context":{"courseId":"os","resourceId":"lab","version":1,"page":2},"language":"en","style":"simple"}
+{"text":"Explain circular wait","context":{"courseId":1,"resourceId":7,"version":1,"page":2,"selection":"Circular wait means","scope":"page"},"language":"en","style":"simple"}
 ```
+
+Use real numeric IDs from the reader. Question text and optional selection each have a
+1,200 character limit. The selection must occur on that physical page after whitespace
+normalization. A course mismatch or inaccessible source returns 404, an invalid selection
+422. Language is `ar` or `en`, style is `simple` or `steps`. Default scope is `page`.
+`file` stays within the selected version. `course` searches current publications and also
+accepts just a course ID and scope. `versions` compares up to four matching approved
+editions of the same resource, including accessible earlier publications. Explicit
+this-page wording takes precedence over broader scope.
+
+For a supported exchange the response includes the submitted `question` and e.g.
 
 ```json
-{"state":"grounded","messageId":"m7","text":"Each process in the cycle waits for a resource held by the next process.","citations":[{"resourceId":"lab","version":1,"page":2,"passageId":"p2"}],"actions":["save_note","save_card","create_task"]}
+{"messageId":42,"state":"grounded","text":"Circular wait means each process in a cycle waits for a resource held by the next process.","citations":[{"resourceId":7,"version":1,"page":2,"passageId":2,"title":"Circular wait 1","quote":"Circular wait means each process in a cycle waits for a resource held by the next process."}],"excerpts":[]}
 ```
 
-An unsupported claim returns `insufficient_evidence` with no invented citation. An unavailable model returns `generation_unavailable` and any matched excerpts labeled as search results. Confirming a saved preview twice returns its original result ID. Changing the payload requires a new preview.
+The locator's `passageId` is P03's ordinal within that version. Unsupported claims
+or invented locators give `insufficient_evidence` with no citations. Provider failure
+gives `generation_unavailable` with separate search excerpts (`source, quote, title`).
+Withdrawn evidence in history gives `source_unavailable` with historical anchors only.
+All links use the immutable P03 page route. No action endpoints are included.
+
+Admin version previews add `warnings` keyed by physical page (`text_missing` or
+`boilerplate`). Raw text and page images remain available for inspection. New affected
+PDFs are held. Review, approval and publication recheck eligibility. Existing published
+versions keep their identifiers and status. Retrieval rechecks actual text per page.
+Student page responses add `highlights` with sentence text and PDF rectangles in
+percentages of the rendered page (left, top, width, height). Use text view for arbitrary
+selections, rotated pages, long text layers or missing geometry.
 
 ## Later route groups
 

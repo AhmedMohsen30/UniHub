@@ -18,11 +18,13 @@ export type Passage = Locator & { text: string };
 export type Result = Source & { matches: (Locator & { excerpt: string })[] };
 export type SearchResults = { items: Result[]; next_offset: number | null };
 export type ReaderData = Source & {
+  highlights: { text: string; boxes: number[][] }[];
   page: number; passage: Passage; outline: Locator[]; bookmarked: boolean;
 };
 export type JobStatus = "queued" | "running" | "ready" | "held" | "failed";
 export type QueueItem = Source & { job_status: JobStatus; job_error: string | null };
 export type ReviewData = Source & {
+  warnings: Record<string, "text_missing" | "boilerplate">;
   revision: number; latest: boolean; pages: Passage[]; page_labels: (string | null)[];
   job: { status: JobStatus; error: string | null; attempts: number; retryable: boolean };
 };

@@ -3,6 +3,7 @@ import type { Translate } from "../academic";
 import { Icon } from "../Icons";
 import { ActionLink, Badge, Button, Card } from "../ui";
 import { PagePaper, PageStepper, SourceStatus } from "./controls";
+import { Assistant } from "./Assistant";
 import {
   type Locator, type ReaderData, bookmarkPath, changeSource, readerPath, revisionPath,
   sourcePath, url, useLibraryData,
@@ -35,7 +36,8 @@ function Outline({ t, data, href }: { t: Translate; data: ReaderData; href: (pag
 function ReadingWorkspace({ t, data }: { t: Translate; data: ReaderData }) {
   const direction = t("ltr", "rtl") as "ltr" | "rtl";
   const prefs = new URLSearchParams(window.location.search);
-  const [contents, showContents] = useState(() => window.matchMedia("(min-width: 1051px)").matches);
+  const [contents, showContents] = useState(false);
+  const [selection, select] = useState("");
   const [readText, showText] = useState(() => prefs.get("view") === "text");
   const [zoom, setZoom] = useState(() => {
     const value = Number(prefs.get("zoom"));
@@ -74,7 +76,7 @@ function ReadingWorkspace({ t, data }: { t: Translate; data: ReaderData }) {
         <ActionLink href="/library">{t("Back to library", "ارجع للمكتبة")}</ActionLink>
       </div>
     </div>
-    <div className={`library-reader-grid${contents ? " library-with-contents" : ""}`}>
+    <div className="library-reader-grid library-with-contents">
       <Card className="library-reader" dir={direction}>
         <div className="library-toolbar" role="group" aria-label={t("Reader controls", "أدوات القارئ")}>
           <div className="library-tool-group">
@@ -102,6 +104,14 @@ function ReadingWorkspace({ t, data }: { t: Translate; data: ReaderData }) {
         {error && <SourceStatus t={t} error={error} />}
         <PagePaper t={t} page={current} image={url(api + `/pages/${current}/image`)}
           text={passage.text} language={data.language} zoom={zoom} readText={readText}
+          selectText={select}
+          overlay={data.highlights.map(region => region.boxes.map(([x,y,w,h], index) =>
+            <button type="button" className="paper-highlight" key={region.text + index}
+              tabIndex={index ? -1 : 0} aria-label={t("Highlight", "حدّد") + " " + region.text}
+              aria-pressed={selection === region.text}
+              onClick={() => select(selection === region.text ? "" : region.text)}
+              style={{ left: x+"%", top: (y-h*.2)+"%", width: w+"%", height: (h*1.4)+"%" }} />
+          ))}
           className="library-reader-paper" />
         <footer className="library-provenance library-between">
           <div className="library-identity"><Icon name="policy" size={19} /><small>
@@ -111,9 +121,13 @@ function ReadingWorkspace({ t, data }: { t: Translate; data: ReaderData }) {
           {passage.printed_label && passage.printed_label !== String(current) &&
             <small>{t("Printed label", "رقم الصفحة المطبوع")} <bdi>{passage.printed_label}</bdi></small>}
           {data.status === "superseded" && <Badge muted>{t("Earlier published version", "إصدار منشور سابق")}</Badge>}
+          <Button variant="icon" compact onClick={() => showContents(!contents)} aria-expanded={contents}>
+            <Icon name="list" size={17} />{t("File contents", "فهرس الملف")}
+          </Button>
         </footer>
+        {contents && <Outline t={t} data={data} href={pageLink} />}
       </Card>
-      {contents && <Card className="library-contents" dir={direction}><Outline t={t} data={data} href={pageLink} /></Card>}
+      <Assistant t={t} data={data} selection={selection} clear={() => select("")} />
     </div>
   </>;
 }

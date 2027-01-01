@@ -38,14 +38,20 @@ export function PageStepper({ t, page, count, change }: {
   </div>;
 }
 
-export function PagePaper({ t, image, text, language, page, zoom = 100, readText = false, transcript = false, className = "" }: {
+export function PagePaper({ t, image, text, language, page, zoom = 100, readText = false, transcript = false, className = "", overlay, selectText }: {
   t: Translate; image: string; text?: string; language: string; page: number;
+  overlay?: ReactNode; selectText?: (value: string) => void;
   zoom?: number; readText?: boolean; transcript?: boolean; className?: string;
 }) {
   const [failed, setFailed] = useState(false);
   const describe = t("Physical page", "الصفحة الفعلية") + " " + page;
+  function capture() {
+    const value = window.getSelection()?.toString().trim();
+    if (value && text?.includes(value)) selectText?.(value);
+  }
   const textContent: ReactNode = text
-    ? <p lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="library-page-text">{text}</p>
+    ? <p lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="library-page-text"
+      onMouseUp={capture} onKeyUp={capture} onTouchEnd={capture}>{text}</p>
     : <StatusMessage>{t("No usable text on this page.", "الصفحة دي مفيهاش نص قابل للاستخدام.")}</StatusMessage>;
   if (readText || failed) {
     return <div className={className}>
@@ -56,7 +62,10 @@ export function PagePaper({ t, image, text, language, page, zoom = 100, readText
   return <div className={className}>
     <div className="library-paper-scroll" dir="ltr" tabIndex={zoom > 100 ? 0 : undefined}
       role={zoom > 100 ? "region" : undefined} aria-label={zoom > 100 ? describe : undefined}>
-      <img src={image} alt={describe} style={{ width: zoom + "%" }} onError={() => setFailed(true)} />
+      <div className="paper-layer" style={{ width: zoom + "%" }}>
+        <img src={image} alt={describe} style={{ width: "100%" }} onError={() => setFailed(true)} />
+        {overlay}
+      </div>
     </div>
     {transcript && <details className="library-page-transcript">
       <summary>{t("Extracted page text", "النص المستخرج من الصفحة")}</summary>

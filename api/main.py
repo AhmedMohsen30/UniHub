@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 from api.academics import router as academics
+from api.assistant import router as assistant
 from api.auth import COOKIE, TTL, Db, Owner, Token, database, digest, engine
 from api.db import LoginSession, StudentProfile, User
 from api.library import router as library
@@ -155,4 +156,5 @@ api.include_router(academics)
 api.include_router(marks)
 api.include_router(library)
 api.include_router(library_admin)
+api.include_router(assistant)
 app.include_router(api)

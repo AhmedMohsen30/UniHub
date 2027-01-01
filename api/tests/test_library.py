@@ -1,49 +1,19 @@
 import io
 import json
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
+from PIL import Image, ImageDraw
+from reportlab.lib.utils import ImageReader  # type: ignore[import-untyped]
 from reportlab.pdfgen.canvas import Canvas  # type: ignore[import-untyped]
 from sqlalchemy import func, select
 
-from api import library_admin
-from api.db import Passage, ResourceVersion, setting
+from api.db import Passage, ResourceVersion
 from api.library_processing import process_job
-from api.seed import seed
 from api.tests.test_academics import API, login
 
 FIXTURE = Path(__file__).parents[2] / "examples/p03-circular-wait.pdf"
 EXAMPLE = json.loads(FIXTURE.with_name("demo.json").read_text(encoding="utf-8"))["source"]
-
-
-@pytest.fixture
-def library(client, db, tmp_path, monkeypatch):
-    monkeypatch.setenv("UNIHUB_FILE_ROOT", str(tmp_path))
-    # Use the real processor inside the test transaction. Playwright exercises independent sessions.
-    monkeypatch.setattr(library_admin, "run_job", lambda row_id: process_job(db, row_id))
-    seed(db, setting("UNIHUB_SEED_PASSWORD"))
-    login(client, 2)
-    department = client.get(API + "/catalog").json()[0]
-    token = uuid4().hex
-    course = client.post(
-        API + "/admin/courses",
-        json={
-            "title": "Operating Systems",
-            "code": "P03-" + token[:12],
-            "department_id": department["id"],
-            "credits": "3.00",
-        },
-    )
-    assert course.status_code == 201, course.text
-    return {
-        "title": "P03 " + token,
-        "course_id": course.json()["id"],
-        "attribution": EXAMPLE["attribution"],
-        "language": "en",
-        "kind": "handout",
-        "level": "introductory",
-    }
 
 
 def create(client, metadata, pdf=None):
@@ -145,12 +115,18 @@ def test_review_publish_reprocess_and_revoke(client, db, library):
     anchor = API + "/me/library/bookmarks" + location.removeprefix("/resources")
     for _ in range(2):
         assert client.put(anchor).status_code == 204
-    assert len(client.get(API + "/me/library/bookmarks").json()) == 1
+
+    def anchors():
+        items = client.get(API + "/me/library/bookmarks")
+        assert items.status_code == 200
+        return [row for row in items.json() if row["id"] == review["id"]]
+
+    assert len(anchors()) == 1
     login(client, 1)
-    assert client.get(API + "/me/library/bookmarks").json() == []
+    assert anchors() == []
     assert client.delete(anchor).status_code == 204
     login(client, 0)
-    assert len(client.get(API + "/me/library/bookmarks").json()) == 1
+    assert len(anchors()) == 1
 
     login(client, 2)
     newer_pdf = make_pdf("The replacement edition opens with scheduler basics.")
@@ -186,10 +162,43 @@ def test_review_publish_reprocess_and_revoke(client, db, library):
     login(client, 0)
     for suffix in ("/pages/2", "/pages/2/image", "/download"):
         assert client.get(API + original + suffix).status_code == 404
-    [bookmark] = client.get(API + "/me/library/bookmarks").json()
+    [bookmark] = anchors()
     assert bookmark == {"id": review["id"], "version": 1, "status": "revoked", "page": 2}
     assert client.put(anchor).status_code == 404
     assert client.delete(anchor).status_code == 204
+    assert anchors() == []
+
+
+def scanned_lessons(body=False):
+    stream = io.BytesIO()
+    pdf = Canvas(stream)
+    image = Image.new("RGB", (400, 60), "white")
+    ImageDraw.Draw(image).text((12, 10), "The secret device is a projector.", fill="black")
+    for page in (1, 2):
+        pdf.drawString(40, 750, "Operating systems lecture")
+        pdf.drawImage(ImageReader(image), 40, 500)
+        if body:
+            pdf.drawString(40, 400, "Queues store jobs." if page == 1 else "Stacks store frames.")
+        pdf.drawString(40, 40, f"Team materials | Page {page} of 2")
+        pdf.showPage()
+    pdf.save()
+    return stream.getvalue()
+
+
+def test_boilerplate_review(client, library):
+    location = create(client, library, scanned_lessons())
+    item = preview(client, location)
+    assert item["page_count"] == 2
+    assert item["job"]["status"] == "held"
+    assert item["warnings"] == {"1": "boilerplate", "2": "boilerplate"}
+    action(client, location, "approve", status=409)
+    assert client.get(API + "/admin" + location + "/pages/2/image").status_code == 200
+    corrected = create(client, library, scanned_lessons(body=True))
+    assert preview(client, corrected)["warnings"] == {}
+    action(client, corrected, "approve")
+    action(client, corrected, "publish")
+    login(client, 0)
+    assert search(client, library, q="Stacks")[0]["matches"][0]["page"] == 2
 
 
 @pytest.mark.parametrize(("content", "status"), [(make_pdf(), "held"), (b"%PDF-1.7\n", "failed")])

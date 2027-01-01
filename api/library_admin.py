@@ -26,6 +26,7 @@ from api.library_processing import (
     PROCESSOR,
     PdfProblem,
     academic_file,
+    page_warnings,
     retryable,
     run_job,
     store_pdf,
@@ -215,6 +216,7 @@ def preview(db: Db, user: Admin, resource_id: Ref, version: Ref):
         },
         "pages": [{**passage_view(row, record), "text": row.body} for row in passages],
         "page_labels": record.page_labels,
+        "warnings": page_warnings(record.page_labels, passages),
     }
 
 
@@ -253,6 +255,9 @@ def transition(
     record = locked_version(db, resource_id, version, body.expected_revision)
     job = version_job(db, record.id)
     ready = job.status == "ready"
+    if ready and record.file_key and action in {"review", "approve", "publish"}:
+        pages = db.scalars(select(Passage).where(Passage.version_id == record.id)).all()
+        ready = bool(record.page_labels) and not page_warnings(record.page_labels, pages)
     if action == "retry" and record.status == "draft" and record.file_key and retryable(job):
         job.status = "queued"
         job.error = None
