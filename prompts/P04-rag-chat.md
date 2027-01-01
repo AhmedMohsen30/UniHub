@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.3 Astra (`gpt-6.3-astra`)
 - **Reasoning:** High
-- **Branch:** `p04-rag-chat`
+- **Branch:** `main`
 - **Depends on:** P03
 - **Milestone:** 1 · D05
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P04 of UniHub (D05). Answer from approved evidence and open the cited page from the same conversation. Follow `AGENTS.md` and applicable local instructions. Work only on P04. Inspect the active branch and preserve existing edits.
+Phase P04 of UniHub (D05). Answer from approved evidence and open the cited page from the same conversation. Follow `AGENTS.md` and applicable local instructions. Limit work to P04 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -65,6 +65,6 @@ Durable mutations, training a router, unrestricted academic answers or automatic
 - [ ] Show evidence for both library regressions and the provider fallback. Label synthetic coverage and list any missing permissions, real material or hardware checks.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P04 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P04: grounded assistant and source navigation`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P04: grounded assistant and source navigation`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P04. Do not begin another phase.

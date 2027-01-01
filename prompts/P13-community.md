@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.2 Sol (`gpt-6.2-sol`)
 - **Reasoning:** High
-- **Branch:** `p13-community`
+- **Branch:** `main`
 - **Depends on:** P00
 - **Milestone:** 2 · C06
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P13 of UniHub (C06). Deliver one attributed community feed without exposing academic data or feeding social files to the tutor. Follow `AGENTS.md` and applicable local instructions. Work only on P13. Inspect the active branch and preserve existing edits.
+Phase P13 of UniHub (C06). Deliver one attributed community feed without exposing academic data or feeding social files to the tutor. Follow `AGENTS.md` and applicable local instructions. Limit work to P13 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -20,7 +20,7 @@ Phase P13 of UniHub (C06). Deliver one attributed community feed without exposin
 - `docs/02-RULES.md` — E. Community
 - `docs/05-DATA.md` — Social entities
 - `docs/06-API.md` — Public projections
-- `docs/PROGRESS.md` — check P1.5 before UI work, including on a branch based on P00. Inspect the P04 evidence boundary and P12 attachment and feedback contracts where available.
+- `docs/PROGRESS.md` — check P1.5 before UI work on `main`. Inspect the P04 evidence boundary and P12 attachment and feedback contracts where available.
 
 Check the existing contracts and list the files you expect to change briefly. Then implement and test the work in the actual project. If resuming, verify the current diff before repeating any steps.
 
@@ -56,6 +56,6 @@ Groups, direct messages, anonymous posting, community AI replies or multiple cou
 - [ ] Record which isolation checks ran against live services and which need repeating during integration.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P13 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P13: single community feed and moderation`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P13: single community feed and moderation`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P13. Do not begin another phase.

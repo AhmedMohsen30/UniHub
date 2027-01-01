@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.2 Sol (`gpt-6.2-sol`)
 - **Reasoning:** High
-- **Branch:** `p10-insights`
+- **Branch:** `main`
 - **Depends on:** P08, P09
 - **Milestone:** 2 · C03
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P10 of UniHub (C03). Separate official course performance from evidence about practice mistakes. Follow `AGENTS.md` and applicable local instructions. Work only on P10. Inspect the active branch and preserve existing edits.
+Phase P10 of UniHub (C03). Separate official course performance from evidence about practice mistakes. Follow `AGENTS.md` and applicable local instructions. Limit work to P10 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -58,6 +58,6 @@ Predicted marks, public grades, automatic plan replacement or automatic exams.
 - [ ] Reproduce an earlier report from saved evidence and document how P11 can resolve a private mistake and its source.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P10 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P10: mistakes notebook and private course reports`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P10: mistakes notebook and private course reports`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P10. Do not begin another phase.

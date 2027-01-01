@@ -1,0 +1,5 @@
+#!/bin/sh
+if [ "$(git symbolic-ref -q HEAD)" != refs/heads/main ]; then
+    echo "UniHub: commit only on main. Preserve your changes before switching." >&2
+    exit 1
+fi

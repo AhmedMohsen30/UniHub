@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.3 Astra (`gpt-6.3-astra`)
 - **Reasoning:** High
-- **Branch:** `p09-assessments`
+- **Branch:** `main`
 - **Depends on:** P03
 - **Milestone:** 2 · C02
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P09 of UniHub (C02). Run timed, student-requested practice and exams without contaminating university marks. Follow `AGENTS.md` and applicable local instructions. Work only on P09. Inspect the active branch and preserve existing edits.
+Phase P09 of UniHub (C02). Run timed, student-requested practice and exams without contaminating university marks. Follow `AGENTS.md` and applicable local instructions. Limit work to P09 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -61,6 +61,6 @@ Adaptive tests, student-selected question counts, automatic unsolicited exams or
 - [ ] Record template coverage and shortages, the P10 result contract and the permission-reviewed question inventory for P16. Report missing review data honestly.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P09 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P09: fixed-template quizzes and exam attempts`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P09: fixed-template quizzes and exam attempts`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P09. Do not begin another phase.

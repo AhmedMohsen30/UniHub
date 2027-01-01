@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.3 Astra (`gpt-6.3-astra`)
 - **Reasoning:** High
-- **Branch:** `p08-gpa-history`
+- **Branch:** `main`
 - **Depends on:** P02
 - **Milestone:** 2 · C01
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P08 of UniHub (C01). Compute credible GPA scenarios while preserving every academic attempt. Follow `AGENTS.md` and applicable local instructions. Work only on P08. Inspect the active branch and preserve existing edits.
+Phase P08 of UniHub (C01). Compute credible GPA scenarios while preserving every academic attempt. Follow `AGENTS.md` and applicable local instructions. Limit work to P08 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -60,6 +60,6 @@ Prediction of final grades, peer rankings or a graduation countdown.
 - [ ] Reconcile known outcomes against each available policy source. Record missing institutional rules, the official-result decision, the revision history and P17 inputs.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P08 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P08: academic history, gpa and what-if calculations`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P08: academic history, gpa and what-if calculations`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P08. Do not begin another phase.

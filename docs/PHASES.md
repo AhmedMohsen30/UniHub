@@ -1,6 +1,6 @@
 # UniHub build phases
 
-21 prompts, one Codex thread per phase. The three milestones and original delivery tickets stay unchanged. Run P00 → P01 → P1.5 → P02 through P19 in order by default. The dependency column names the inputs to verify before a phase. Only start a new thread after reviewing the preceding change and making its code and progress entry available to the next branch.
+21 prompts, one Codex thread per phase. The three milestones and original delivery tickets stay unchanged. Run P00 → P01 → P1.5 → P02 through P19 in order by default. The dependency column names the inputs to verify before a phase. Use only `main`. Review the preceding change and its progress entry on `origin/main` before starting another phase.
 
 P1.5 applies the [design system](10-DESIGN-SYSTEM.md) to the existing P00/P01 screens. Every later UI phase reuses that foundation and compares its own screens to the [original references](design-references/README.md). A model-only phase retains its existing dependencies. Installing the references does not complete P1.5.
 
@@ -54,14 +54,14 @@ Gate · Rehearse a clean local start, full assessment matrix and fallback with g
 
 ## How to run a phase
 
-1. Put the kit in the existing UniHub working tree, merging instructions with existing files. For separate repositories, point the thread to the relevant roots and the same canonical docs. No reorganization is required.
-2. Start a new local Codex thread. Choose the model and effort above. Start from a branch containing the verified prerequisites. Use the suggested branch in the prompt header or follow the team's branch convention.
+1. Agree who owns the phase before starting. Check `git status -sb`. Preserve any local work. From a clean working tree run `git switch main` and `git pull --ff-only origin main`. If the histories diverge, review the commits together before continuing.
+2. Check [progress](PROGRESS.md) and the actual code for completed work and prerequisites. Use one local Codex thread per phase on `main`. Follow [AGENTS.md](../AGENTS.md) and the [local Git setup](../README.md#git-main).
 3. Paste everything after the horizontal divider in the selected prompt. Alternatively ask Codex to read the named file and execute that phase only.
-4. Inspect the diff, verify the reported test evidence and try the demo. Review local commits before merging using the team workflow. No automatic push or merge.
-5. Resume an interruption on the same branch using the text below. Replace Pxx with the actual ID.
+4. Inspect the diff, verify the tests and try the demo. Update the progress log last. When checks pass, commit only verified changes on `main` and run `git push origin main`. If a teammate pushed first, reconcile the changes and rerun affected checks. Never force-push.
+5. Resume an interruption on `main` using the text below. Replace Pxx with the actual ID.
 
 ```text
-Continue UniHub phase Pxx only. Read docs/PROGRESS.md and prompts/Pxx-*.md, inspect the current branch and diff, verify incomplete checks, and finish the remaining work. Record actual evidence and stop after Pxx.
+Continue UniHub phase Pxx only. Read docs/PROGRESS.md and prompts/Pxx-*.md, verify you are on main, inspect the diff, verify incomplete checks, and finish the remaining work. Record actual evidence and stop after Pxx.
 ```
 
 ## Context budget

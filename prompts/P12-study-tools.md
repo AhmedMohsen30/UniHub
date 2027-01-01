@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.3 Astra (`gpt-6.3-astra`)
 - **Reasoning:** High
-- **Branch:** `p12-study-tools`
+- **Branch:** `main`
 - **Depends on:** P04, P06, P08, P09, P10, P11
 - **Milestone:** 2 · C05
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P12 of UniHub (C05). Connect the assistant to verified application tools and keep personal context separate from academic evidence. Follow `AGENTS.md` and applicable local instructions. Work only on P12. Inspect the active branch and preserve existing edits.
+Phase P12 of UniHub (C05). Connect the assistant to verified application tools and keep personal context separate from academic evidence. Follow `AGENTS.md` and applicable local instructions. Limit work to P12 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -61,6 +61,6 @@ Student messages, voice output, CV handling, automatic exams or arbitrary code e
 - [ ] Demonstrate a confirmed study action and the private report receipt. Record the report fields, status transitions and the exact admin work left for P17.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P12 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P12: unified assistant, study tools and rescue mode`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P12: unified assistant, study tools and rescue mode`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P12. Do not begin another phase.

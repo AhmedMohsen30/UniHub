@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.2 Sol (`gpt-6.2-sol`)
 - **Reasoning:** Medium
-- **Branch:** `p00-foundation`
+- **Branch:** `main`
 - **Depends on:** UniHub kit available in the current workspace
 - **Milestone:** 1 · D01
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P00 of UniHub (D01). Establish a repeatable local starting point with distinct student and Super Admin paths. Follow `AGENTS.md` and applicable local instructions. Work only on P00. Inspect the active branch and preserve existing edits.
+Phase P00 of UniHub (D01). Establish a repeatable local starting point with distinct student and Super Admin paths. Follow `AGENTS.md` and applicable local instructions. Limit work to P00 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -54,6 +54,6 @@ Catalog, grades, library, AI, deployment and changing the Git layout.
 - [ ] Another developer can start the local stack, run the seed twice and sign into both role homes using documented commands.
 - [ ] Document and run the real install, migration, seed, startup, lint, type-check, test and build commands for this workspace.
 - [ ] Append `docs/PROGRESS.md` section P00 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P00: local scaffold, sign-in and bilingual shell`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P00: local scaffold, sign-in and bilingual shell`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P00. Do not begin another phase.

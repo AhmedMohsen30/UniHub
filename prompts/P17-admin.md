@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.2 Sol (`gpt-6.2-sol`)
 - **Reasoning:** High
-- **Branch:** `p17-admin`
+- **Branch:** `main`
 - **Depends on:** P03, P09, P12, P13, P15, P16
 - **Milestone:** 2 · C10
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P17 of UniHub (C10). Centralize controls for existing services and expose only verified administration features. Follow `AGENTS.md` and applicable local instructions. Work only on P17. Inspect the active branch and preserve existing edits.
+Phase P17 of UniHub (C10). Centralize controls for existing services and expose only verified administration features. Follow `AGENTS.md` and applicable local instructions. Limit work to P17 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -62,6 +62,6 @@ Extra application roles, production infrastructure, fabricated usage or private 
 - [ ] Record the C01–C10 results, dashboard coverage, independent service readiness, report privacy and both real model evaluation statuses. Carry unresolved checks into P19.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P17 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P17: super admin operations and feedback`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P17: super admin operations and feedback`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P17. Do not begin another phase.

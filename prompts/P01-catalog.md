@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.2 Sol (`gpt-6.2-sol`)
 - **Reasoning:** High
-- **Branch:** `p01-catalog`
+- **Branch:** `main`
 - **Depends on:** P00
 - **Milestone:** 1 · D02
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P01 of UniHub (D02). Allow enrollment even while the library is being collected. Follow `AGENTS.md` and applicable local instructions. Work only on P01. Inspect the active branch and preserve existing edits.
+Phase P01 of UniHub (D02). Allow enrollment even while the library is being collected. Follow `AGENTS.md` and applicable local instructions. Limit work to P01 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -53,6 +53,6 @@ Target calculations, GPA scenarios, full admin console or resource processing.
 - [ ] An admin adds a course and a student enrolls from the official list without duplicating it.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P01 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P01: catalog, student profile and enrollment`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P01: catalog, student profile and enrollment`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P01. Do not begin another phase.

@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.2 Sol (`gpt-6.2-sol`)
 - **Reasoning:** High
-- **Branch:** `p03-library`
+- **Branch:** `main`
 - **Depends on:** P01, P1.5
 - **Milestone:** 1 · D04
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P03 of UniHub (D04). Turn a reviewed PDF into an accessible source with stable page references. Follow `AGENTS.md` and applicable local instructions. Work only on P03. Inspect the active branch and preserve existing edits.
+Phase P03 of UniHub (D04). Turn a reviewed PDF into an accessible source with stable page references. Follow `AGENTS.md` and applicable local instructions. Limit work to P03 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -55,6 +55,6 @@ Generated answers, speech, social uploads or claiming the synthetic example came
 - [ ] Each indexed passage has a reviewed version and a locator that opens the correct physical page.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P03 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P03: reviewed library and versioned pdf reader`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P03: reviewed library and versioned pdf reader`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P03. Do not begin another phase.

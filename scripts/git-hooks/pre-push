@@ -1,0 +1,14 @@
+#!/bin/sh
+main=refs/heads/main
+head=$(git rev-parse --verify "$main") || exit 1
+while read -r source local_oid target remote_oid; do
+    case "$target" in
+        refs/heads/*)
+            if [ "$(git symbolic-ref -q HEAD)" != "$main" ] ||
+               [ "$target" != "$main" ] || [ "$local_oid" != "$head" ]; then
+                echo "UniHub: only push the current main to main." >&2
+                exit 1
+            fi
+            ;;
+    esac
+done

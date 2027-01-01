@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.3 Astra (`gpt-6.3-astra`)
 - **Reasoning:** High
-- **Branch:** `p02-final-target`
+- **Branch:** `main`
 - **Depends on:** P01, P1.5
 - **Milestone:** 1 · D03
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P02 of UniHub (D03). Answer how many marks a student needs on the final using a single deterministic service. Follow `AGENTS.md` and applicable local instructions. Work only on P02. Inspect the active branch and preserve existing edits.
+Phase P02 of UniHub (D03). Answer how many marks a student needs on the final using a single deterministic service. Follow `AGENTS.md` and applicable local instructions. Limit work to P02 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -53,6 +53,6 @@ GPA history, predictive grades, AI arithmetic or an unsolicited table of targets
 - [ ] The eight examples and three interactive results agree with the deterministic service.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P02 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P02: grade components and required final score`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P02: grade components and required final score`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P02. Do not begin another phase.

@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.3 Astra (`gpt-6.3-astra`)
 - **Reasoning:** High
-- **Branch:** `p11-planner`
+- **Branch:** `main`
 - **Depends on:** P05
 - **Milestone:** 2 · C04
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P11 of UniHub (C04). Build an optional plan that respects commitments even when deadlines are tight. Follow `AGENTS.md` and applicable local instructions. Work only on P11. Inspect the active branch and preserve existing edits.
+Phase P11 of UniHub (C04). Build an optional plan that respects commitments even when deadlines are tight. Follow `AGENTS.md` and applicable local instructions. Limit work to P11 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -59,6 +59,6 @@ Automatic weekly rebuilding, hidden overtime, ranking or invented deadlines.
 - [ ] Demonstrate both grade-to-plan and mistake-to-task flows, including overflow and cancellation. Record any missing upstream integration explicitly.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P11 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P11: calendar, tasks, time tracking and recovery`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P11: calendar, tasks, time tracking and recovery`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P11. Do not begin another phase.

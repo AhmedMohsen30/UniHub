@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.2 Sol (`gpt-6.2-sol`)
 - **Reasoning:** High
-- **Branch:** `p05-note-actions`
+- **Branch:** `main`
 - **Depends on:** P04
 - **Milestone:** 1 · D06
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P05 of UniHub (D06). Persist a cited answer only after explicit student confirmation. Follow `AGENTS.md` and applicable local instructions. Work only on P05. Inspect the active branch and preserve existing edits.
+Phase P05 of UniHub (D06). Persist a cited answer only after explicit student confirmation. Follow `AGENTS.md` and applicable local instructions. Limit work to P05 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -56,6 +56,6 @@ Flashcard or task writes, automatic actions or public notes.
 - [ ] T07 passes across sessions. The handoff records the transaction, replay and source validation rules for P11, P12 and P15.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P05 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P05: confirmed actions and private notes`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P05: confirmed actions and private notes`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P05. Do not begin another phase.

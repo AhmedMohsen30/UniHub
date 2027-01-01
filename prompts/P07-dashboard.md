@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.2 Sol (`gpt-6.2-sol`)
 - **Reasoning:** Medium
-- **Branch:** `p07-dashboard`
+- **Branch:** `main`
 - **Depends on:** P02, P05
 - **Milestone:** 1 · D08
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P07 of UniHub (D08). Join the first demonstration into one student journey and show what was actually verified. Follow `AGENTS.md` and applicable local instructions. Work only on P07. Inspect the active branch and preserve existing edits.
+Phase P07 of UniHub (D08). Join the first demonstration into one student journey and show what was actually verified. Follow `AGENTS.md` and applicable local instructions. Limit work to P07 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -59,6 +59,6 @@ New learning modules, manufactured analytics, unrelated page redesign or claimin
 - [ ] The selected course goal survives a new session only after an explicit save. Record the real provider and pilot status and the deferred widget contracts.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P07 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P07: personal dashboard and first discussion rehearsal`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P07: personal dashboard and first discussion rehearsal`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P07. Do not begin another phase.

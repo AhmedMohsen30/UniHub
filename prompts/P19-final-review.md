@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.3 Astra (`gpt-6.3-astra`)
 - **Reasoning:** High
-- **Branch:** `p19-final-review`
+- **Branch:** `main`
 - **Depends on:** P00–P18 including P1.5
 - **Milestone:** 3 · C12
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P19 of UniHub (C12). Review UniHub as an independent evaluator. Verify what actually works and correct reproducible gaps within scope. Follow `AGENTS.md` and applicable local instructions. Work only on P19. Inspect the active branch and preserve existing edits.
+Phase P19 of UniHub (C12). Review UniHub as an independent evaluator. Verify what actually works and correct reproducible gaps within scope. Follow `AGENTS.md` and applicable local instructions. Limit work to P19 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -65,6 +65,6 @@ Production deployment, release pushes, resets of existing environments or unrela
 - [ ] Attach the two rehearsal outcomes, restore evidence, device measurements, model reports and requirement gaps. Distinguish optional checks, external blockers and confirmed committee requirements.
 - [ ] Run the full lint, type-check, test and build commands and record actual results for each app.
 - [ ] Append `docs/PROGRESS.md` section P19 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P19: full-system verification and graduation demo`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P19: full-system verification and graduation demo`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P19. Do not begin another phase.

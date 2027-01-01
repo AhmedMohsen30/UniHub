@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.2 Sol (`gpt-6.2-sol`)
 - **Reasoning:** High
-- **Branch:** `p15-career`
+- **Branch:** `main`
 - **Depends on:** P04
 - **Milestone:** 2 · C08
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P15 of UniHub (C08). Turn explicit student skills and curated career resources into a concrete next learning step. Follow `AGENTS.md` and applicable local instructions. Work only on P15. Inspect the active branch and preserve existing edits.
+Phase P15 of UniHub (C08). Turn explicit student skills and curated career resources into a concrete next learning step. Follow `AGENTS.md` and applicable local instructions. Limit work to P15 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -57,6 +57,6 @@ CV analysis, mock interviews, live labor-market claims and running student code.
 - [ ] Demonstrate a cited specialization recommendation and one replay-safe project save. Identify any evidence gaps or unavailable assistant integrations.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P15 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P15: sourced career roadmaps and project mentor`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P15: sourced career roadmaps and project mentor`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P15. Do not begin another phase.

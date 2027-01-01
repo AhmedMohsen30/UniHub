@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.3 Astra (`gpt-6.3-astra`)
 - **Reasoning:** High
-- **Branch:** `p06-intent-model`
+- **Branch:** `main`
 - **Depends on:** P00
 - **Milestone:** 1 · D07
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P06 of UniHub (D07). Train a measurable intent classifier without relying on private chat data. Follow `AGENTS.md` and applicable local instructions. Work only on P06. Inspect the active branch and preserve existing edits.
+Phase P06 of UniHub (D07). Train a measurable intent classifier without relying on private chat data. Follow `AGENTS.md` and applicable local instructions. Limit work to P06 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -57,6 +57,6 @@ Live multi-agent routing, training an LLM, private transcript collection or diff
 - [ ] The handoff gives P07 a reproducible pilot demonstration and P12 a versioned inference contract, or specifies exactly which evidence is still missing.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P06 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P06: intent classifier and reproducible pilot`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P06: intent classifier and reproducible pilot`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P06. Do not begin another phase.

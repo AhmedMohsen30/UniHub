@@ -1,2 +1,3 @@
 # Keep generated PDF bytes and cross-reference offsets intact.
 examples/p03-circular-wait.pdf binary
+scripts/git-hooks/* text eol=lf

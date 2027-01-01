@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.2 Sol (`gpt-6.2-sol`)
 - **Reasoning:** Medium
-- **Branch:** `p14-motivation`
+- **Branch:** `main`
 - **Depends on:** P11
 - **Milestone:** 2 · C07
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P14 of UniHub (C07). Reward completed tasks consistently while keeping university cohorts separate. Follow `AGENTS.md` and applicable local instructions. Work only on P14. Inspect the active branch and preserve existing edits.
+Phase P14 of UniHub (C07). Reward completed tasks consistently while keeping university cohorts separate. Follow `AGENTS.md` and applicable local instructions. Limit work to P14 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -57,6 +57,6 @@ XP, levels, cross-university leaderboards, public grades or unsolicited assessme
 - [ ] Show the dashboard and ranking use the same deduplicated completion history. Record the chosen ranking period and time-zone boundaries.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P14 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P14: task streaks, challenges and university ranking`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P14: task streaks, challenges and university ranking`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P14. Do not begin another phase.

@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.3 Astra (`gpt-6.3-astra`)
 - **Reasoning:** High
-- **Branch:** `p16-difficulty-model`
+- **Branch:** `main`
 - **Depends on:** P09
 - **Milestone:** 2 · C09
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P16 of UniHub (C09). Train a second independent model that proposes question difficulty for human review. Follow `AGENTS.md` and applicable local instructions. Work only on P16. Inspect the active branch and preserve existing edits.
+Phase P16 of UniHub (C09). Train a second independent model that proposes question difficulty for human review. Follow `AGENTS.md` and applicable local instructions. Limit work to P16 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -56,6 +56,6 @@ Adaptive testing, hidden changes to active templates or claiming that rubric dif
 - [ ] Supply an independent Model B report for T15 with reproducible evidence or the exact data gap. Preserve the human decision even if the model performs poorly.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P16 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P16: question difficulty training and review`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P16: question difficulty training and review`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P16. Do not begin another phase.

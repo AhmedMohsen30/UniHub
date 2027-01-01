@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.3 Astra (`gpt-6.3-astra`)
 - **Reasoning:** High
-- **Branch:** `p18-learning-paths`
+- **Branch:** `main`
 - **Depends on:** P10, P12
 - **Milestone:** 3 · C11
 
@@ -10,7 +10,7 @@ Paste everything below the line into a new Codex thread.
 
 ---
 
-Phase P18 of UniHub (C11). Connect deeper study tools to the same approved resources and private record history. Follow `AGENTS.md` and applicable local instructions. Work only on P18. Inspect the active branch and preserve existing edits.
+Phase P18 of UniHub (C11). Connect deeper study tools to the same approved resources and private record history. Follow `AGENTS.md` and applicable local instructions. Limit work to P18 on `main`. Check for completed work and preserve existing edits.
 
 ## Read first
 
@@ -58,6 +58,6 @@ Digital twins, Teach Me Back, graduation countdown or unlabeled automatic master
 - [ ] Record which links were verified on permitted material and which only used synthetic fixtures, including exact page and time navigation.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P18 with evidence, changed contracts, decisions, deferred work and open questions.
-- [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P18: lecture transcripts, concept maps and personalized paths`. Otherwise report the pending diff. Never push or merge.
+- [ ] When checks pass, commit only verified phase changes on `main` and push to `origin/main` per `AGENTS.md`. Suggested message `P18: lecture transcripts, concept maps and personalized paths`.
 
 Give a brief Egyptian Arabic handoff including the working demo steps and any blocked checks. Stop after P18. Do not begin another phase.
