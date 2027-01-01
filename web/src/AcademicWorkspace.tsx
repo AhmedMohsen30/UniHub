@@ -230,7 +230,9 @@ function Catalog(props: Props & { admin: boolean }) {
                 </strong>
                 <small>
                   <bdi>{dept?.name}</bdi> · <bdi dir="ltr">{course.credits}</bdi>{" "}
-                  {t("credits", "ساعة")} · {t("No files yet", "لسه مفيش ملفات")}
+                  {t("credits", "ساعة")} · {course.resource_count ? (
+                    <a href="/admin/resources"><bdi>{course.resource_count}</bdi> {t("published resources", "مصدر منشور")}</a>
+                  ) : t("No files yet", "لسه مفيش ملفات")}
                 </small>
               </div>
               {course.archived ? (

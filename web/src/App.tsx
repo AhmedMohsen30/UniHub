@@ -6,6 +6,11 @@ import { CampusArt } from "./CampusArt";
 import { WorkspaceShell } from "./WorkspaceShell";
 import { ActionLink, Button, Card, Field, PageHeading, StatusMessage } from "./ui";
 import { request } from "./request";
+import { Library } from "./library/Library";
+import { LibraryAdmin, ResourceReview } from "./library/LibraryAdmin";
+import { Reader } from "./library/Reader";
+import { readerRoute, reviewRoute } from "./library/data";
+import "./library/library.css";
 
 type Account = {
   id: number;
@@ -15,8 +20,26 @@ type Account = {
 };
 type Status = "loading" | "ready" | "offline";
 const path = window.location.pathname;
-const protectedPage = ["/dashboard", "/admin", "/onboarding", "/grades"].includes(path);
+const reading = readerRoute.exec(path);
+const reviewing = reviewRoute.exec(path);
+const studentLibrary = path === "/library" || !!reading;
+const adminLibrary = path === "/admin/resources" || !!reviewing;
+const protectedPage = studentLibrary || adminLibrary ||
+  ["/dashboard", "/admin", "/onboarding", "/grades"].includes(path);
 const registering = path === "/register";
+
+function accountPath(account: Account, destination: string) {
+  if (destination === account.home) return destination;
+  let candidate: URL;
+  try { candidate = new URL(destination, window.location.origin); }
+  catch { return account.home; }
+  if (candidate.origin !== window.location.origin) return account.home;
+  const target = candidate.pathname;
+  const allowed = account.home === "/admin"
+    ? target === "/admin/resources" || reviewRoute.test(target)
+    : ["/onboarding", "/grades", "/library"].includes(target) || readerRoute.test(target);
+  return allowed ? candidate.pathname + candidate.search : account.home;
+}
 
 function go(url: string) {
   window.location.replace(url);
@@ -48,15 +71,15 @@ export default function App() {
       try {
         const session = await request("/me");
         if (session.status === 401) {
-          if (protectedPage) return go("/sign-in");
+          if (protectedPage) return go(studentLibrary || adminLibrary
+            ? "/sign-in?next=" + encodeURIComponent(path + window.location.search)
+            : "/sign-in");
         } else {
           if (!session.ok) throw Error();
           const account: Account = await session.json();
-          if (
-            path !== account.home &&
-            !(["/onboarding", "/grades"].includes(path) && account.home === "/dashboard")
-          )
-            return go(account.home);
+          const next = new URLSearchParams(window.location.search).get("next");
+          if (path === "/sign-in" && next?.startsWith("/")) return go(accountPath(account, next));
+          if (path !== accountPath(account, path)) return go(account.home);
           const home = await request(account.home);
           if (home.status === 401) return go("/sign-in");
           if (!home.ok) throw Error();
@@ -103,7 +126,11 @@ export default function App() {
         "POST",
         fields,
       );
-      if (result.ok) return go((await result.json()).home);
+      if (result.ok) {
+        const account: Account = await result.json();
+        const next = new URLSearchParams(window.location.search).get("next");
+        return go(next?.startsWith("/") ? accountPath(account, next) : account.home);
+      }
       setError(
         (
           { 401: "credentials", 409: "duplicate", 422: "invalid" } as Record<
@@ -157,7 +184,11 @@ export default function App() {
   const title = user
     ? path === "/onboarding"
       ? t("Academic profile", "الملف الدراسي")
-      : path === "/grades" ? t("Courses and grades › Final calculator", "المواد والدرجات ‹ حاسبة الفاينل") : homeTitle
+      : path === "/grades" ? t("Courses and grades › Final calculator", "المواد والدرجات ‹ حاسبة الفاينل")
+        : reviewing ? t("Resources › Review queue", "المصادر ‹ طابور المراجعة")
+        : adminLibrary ? t("Resources", "المصادر")
+        : reading ? t("Library › Reader", "المكتبة ‹ القارئ")
+        : studentLibrary ? t("Library", "المكتبة") : homeTitle
     : t("University workspace", "مساحة الجامعة");
 
   return (
@@ -186,6 +217,14 @@ export default function App() {
         </Card>
       ) : user && path === "/grades" ? (
         <Grades t={t} />
+      ) : user && reading ? (
+        <Reader t={t} resourceId={Number(reading[1])} version={Number(reading[2])} page={Number(reading[3])} />
+      ) : user && studentLibrary ? (
+        <Library t={t} />
+      ) : user && reviewing ? (
+        <ResourceReview t={t} resourceId={Number(reviewing[1])} version={Number(reviewing[2])} />
+      ) : user && adminLibrary ? (
+        <LibraryAdmin t={t} />
       ) : user ? (
         <section>
           <PageHeading>{title}</PageHeading>

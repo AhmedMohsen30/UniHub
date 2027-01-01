@@ -38,7 +38,7 @@ function NavigationItem({ href, label, current, icon }: {
   href: string;
   label: string;
   current: boolean;
-  icon: "home" | "dashboard" | "book" | "cap";
+  icon: "home" | "dashboard" | "book" | "cap" | "library" | "policy";
 }) {
   return (
     <a className="nav-item" href={href} aria-label={label} aria-current={current ? "page" : undefined}>
@@ -81,6 +81,12 @@ function Rail({ t, direction, user, path, busy, onLogout, folded, onFold, compac
         <NavigationItem href={href} current={path === href} label={label} icon={admin ? "book" : user ? "dashboard" : "home"} />
         {path === "/grades" && user && !admin && (
           <NavigationItem href="#main" current label={t("Courses and grades", "المواد والدرجات")} icon="cap" />
+        )}
+        {user && (admin
+          ? <NavigationItem href="/admin/resources" current={path.startsWith("/admin/resources")}
+            label={t("Resources", "المصادر")} icon="policy" />
+          : <NavigationItem href="/library" current={path.startsWith("/library")}
+            label={t("Library", "المكتبة")} icon="library" />
         )}
       </nav>
       {user && (

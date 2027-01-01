@@ -1,12 +1,21 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 
 from api.academic_inputs import CourseEdit, CourseInput, Revision
 from api.auth import Db, Owner
-from api.db import Course, Department, Faculty, PolicyVersion, University, User
+from api.db import (
+    Course,
+    Department,
+    Faculty,
+    PolicyVersion,
+    Resource,
+    ResourceVersion,
+    University,
+    User,
+)
 
 router = APIRouter()
 
@@ -50,7 +59,16 @@ def catalog(db: Db, user: Owner):
     ]
 
 
-def course_view(c: Course):
+published_counts = (
+    select(Resource.course_id, func.count().label("total"))
+    .join(ResourceVersion, ResourceVersion.resource_id == Resource.id)
+    .where(ResourceVersion.status == "published")
+    .group_by(Resource.course_id)
+    .subquery()
+)
+
+
+def course_view(c: Course, resource_count: int):
     return {
         "id": c.id,
         "revision": c.revision,
@@ -59,14 +77,18 @@ def course_view(c: Course):
         "department_id": c.department_id,
         "credits": str(c.credits),
         "archived": c.archived,
-        "resource_count": 0,
+        "resource_count": resource_count,
     }
 
 
 @router.get("/courses")
 def courses(db: Db, user: Owner, q: str = ""):
     active = units.with_only_columns(Department.id, maintain_column_froms=True)
-    query = select(Course).where(Course.department_id.in_(active))
+    query = (
+        select(Course, func.coalesce(published_counts.c.total, 0))
+        .outerjoin(published_counts, published_counts.c.course_id == Course.id)
+        .where(Course.department_id.in_(active))
+    )
     if user.role != "super_admin":
         query = query.where(~Course.archived)
     if q.strip():
@@ -76,7 +98,9 @@ def courses(db: Db, user: Owner, q: str = ""):
                 Course.code.icontains(q.strip(), autoescape=True),
             )
         )
-    return [course_view(c) for c in db.scalars(query.order_by(Course.title, Course.id))]
+    return [
+        course_view(c, count) for c, count in db.execute(query.order_by(Course.title, Course.id))
+    ]
 
 
 def save_course(db: Db, course: Course, body: CourseInput):
@@ -92,7 +116,14 @@ def save_course(db: Db, course: Course, body: CourseInput):
     except IntegrityError:
         db.rollback()
         raise HTTPException(409, "duplicate_code")
-    return course_view(course)
+    return updated_course_view(db, course)
+
+
+def updated_course_view(db: Db, course: Course):
+    total = db.scalar(
+        select(published_counts.c.total).where(published_counts.c.course_id == course.id)
+    )
+    return course_view(course, total or 0)
 
 
 @router.post("/admin/courses", status_code=201)
@@ -120,4 +151,4 @@ def archive_course(db: Db, user: Admin, course_id: int, body: Revision):
     course = edit_course(db, course_id, body)
     course.archived = True
     db.commit()
-    return course_view(course)
+    return updated_course_view(db, course)

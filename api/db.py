@@ -211,3 +211,89 @@ class MarkComponent(Base):
         ),
         Index("one_final", "enrollment_id", unique=True, postgresql_where=text("is_final")),
     )
+
+
+class Resource(Record, Base):
+    __tablename__ = "resources"
+    course_id: Mapped[int] = mapped_column(ForeignKey("courses.id"), index=True)
+
+
+class ResourceVersion(Record, Base):
+    __tablename__ = "resource_versions"
+    resource_id: Mapped[int] = mapped_column(ForeignKey("resources.id"))
+    version: Mapped[int]
+    title: Mapped[str] = mapped_column(String(180))
+    attribution: Mapped[str] = mapped_column(String(500))
+    institution_id: Mapped[int | None] = mapped_column(ForeignKey("universities.id"))
+    level: Mapped[str]
+    language: Mapped[str]
+    kind: Mapped[str]
+    external_url: Mapped[str | None]
+    file_key: Mapped[str | None] = mapped_column(String(32))
+    allow_download: Mapped[bool] = mapped_column(default=False)
+    status: Mapped[str] = mapped_column(default="draft")
+    page_labels: Mapped[list[str | None]] = mapped_column(JSONB, default=list)
+    approved_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (
+        UniqueConstraint("resource_id", "version"),
+        UniqueConstraint("resource_id", "id"),
+        CheckConstraint("version > 0 AND (file_key IS NOT NULL OR external_url IS NOT NULL)"),
+        CheckConstraint("kind IN ('lecture', 'book', 'handout', 'reference')"),
+        CheckConstraint("level IN ('introductory', 'intermediate', 'advanced')"),
+        CheckConstraint("language IN ('ar', 'en')"),
+        CheckConstraint("NOT allow_download OR file_key IS NOT NULL"),
+        CheckConstraint(
+            "status IN ('draft', 'review', 'approved', 'published', 'superseded', 'revoked')"
+        ),
+        CheckConstraint(
+            "(approved_by IS NOT NULL AND approved_at IS NOT NULL) = "
+            "(status IN ('approved', 'published', 'superseded', 'revoked'))"
+        ),
+        CheckConstraint(
+            "(published_at IS NOT NULL) = (status IN ('published', 'superseded', 'revoked'))"
+        ),
+        Index("one_published_resource_version", "resource_id", unique=True,
+              postgresql_where=text("status = 'published'")),
+    )
+
+
+class Passage(Base):
+    __tablename__ = "passages"
+    version_id: Mapped[int] = mapped_column(ForeignKey("resource_versions.id"), primary_key=True)
+    # One passage per readable physical page. Both numbers stay stable within a version.
+    ordinal: Mapped[int] = mapped_column(primary_key=True)
+    page: Mapped[int]
+    body: Mapped[str]
+    chapter: Mapped[str] = mapped_column(String(180))
+    topic: Mapped[str] = mapped_column(String(180))
+    lesson: Mapped[str] = mapped_column(String(180))
+    __table_args__ = (
+        UniqueConstraint("version_id", "page"),
+        CheckConstraint("ordinal = page AND page > 0 AND length(body) > 0"),
+    )
+
+
+class ProcessingJob(Record, Base):
+    __tablename__ = "processing_jobs"
+    version_id: Mapped[int] = mapped_column(ForeignKey("resource_versions.id"))
+    processor: Mapped[str]
+    status: Mapped[str]
+    attempts: Mapped[int] = mapped_column(default=0)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error: Mapped[str | None]
+    __table_args__ = (
+        UniqueConstraint("version_id", "processor"),
+        CheckConstraint("attempts >= 0"),
+        CheckConstraint("status IN ('queued', 'running', 'ready', 'held', 'failed')"),
+    )
+
+
+class LibraryBookmark(Base):
+    __tablename__ = "library_bookmarks"
+    student_id: Mapped[int] = mapped_column(ForeignKey("student_profiles.user_id"), primary_key=True)
+    version_id: Mapped[int] = mapped_column(ForeignKey("resource_versions.id"), primary_key=True)
+    # Zero anchors a browse-only link, which has no physical page.
+    page: Mapped[int] = mapped_column(primary_key=True)
+    __table_args__ = (CheckConstraint("page >= 0"),)

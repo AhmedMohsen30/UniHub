@@ -73,7 +73,7 @@ test("empty publication, Other in summer, reload, transfer and archive", async (
   await student.getByText("Other terms").click();
   await expect(student.getByText("57%")).toBeVisible();
   await student.getByLabel("Search by title or code").fill("Operating Systems");
-  await student.getByRole("button", { name: "Choose" }).click();
+  await student.locator("article").filter({ hasText: "CS301" }).getByRole("button", { name: "Choose" }).click();
   await student.getByLabel("Study mode").selectOption("self_study");
   await student.getByRole("button", { name: "Enroll" }).click();
   await expect(
