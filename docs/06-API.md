@@ -99,6 +99,31 @@ A complete distribution returns `actualPoints, actualBand, passed, finalShortfal
 The band describes the points earned. Eligibility also requires all minima.
 These endpoints leave the enrollment's separate `official_grade` untouched.
 
+## P03 implemented contracts
+
+All routes below use the existing session and API prefix. Only Super Admin can stage,
+review, approve, publish or revoke a version. Student routes require a student session.
+
+| Route | Contract |
+|---|---|
+| `GET /admin/resources` | List resource versions and processing status in the review queue. |
+| `POST /admin/resources` | Multipart `metadata` JSON plus an optional `file` PDF. Metadata has `title, attribution, course_id, institution_id, language, level, kind, external_url, allow_download`. Use a null institution for an independent source. Supply a PDF, a URL or both. The server never fetches the URL. Returns `{id, version}` (201). |
+| `GET /admin/resources/{id}/versions/{version}` | Metadata, revision, job state and attempts, page labels and extracted page previews with suggested chapter, topic and lesson. `GET …/pages/{page}/image` renders that physical page, including held pages with no text. |
+| `PUT /admin/resources/{id}/versions/{version}/pages/{page}/outline` | Edit `chapter, topic, lesson` while in review. Send `expected_revision`. Returns 204. |
+| `POST /admin/resources/{id}/versions/{version}/actions/{action}` | Send `expected_revision`. Actions are `review, return, approve, publish, revoke, retry`. A readable PDF goes to review after extraction. A URL-only draft uses the explicit review action. Approval still hides the version from students. Returns 204 or 409 for a stale revision or invalid transition. |
+| `POST /admin/resources/{id}/versions/{version}/reprocess` | Multipart `expected_revision` of the latest version and optional replacement `file` with `allow_download`. An empty file field reprocesses the same bytes and inherits the download flag. A replacement defaults to no download. Returns a new draft reference (201). |
+| `GET /resources` | Search by `q` against course, title and reviewed page text/outline. Filter by `course_id, institution_id, format, level, language, kind`. Origin 0 means independent. Format is `pdf` or `link`. Language is `en` or `ar`, level is `introductory, intermediate, advanced`, and kind is `lecture, book, handout, reference`. Returns `items, next_offset`. Discovery lists the current published versions of unarchived courses. Matching passages include their physical page, ordinal, optional printed label and excerpt. URL-only versions provide metadata and an outbound link with zero passages. |
+| `GET /resources/{id}/versions/{version}/pages/{page}` | Return the exact version and 1-based physical page with accessible extracted text, outline and bookmark state. `GET …/image` renders the same page. An earlier published version remains accessible until revoked. An unavailable page, unapproved version or revoked version returns 404. |
+| `GET /resources/{id}/versions/{version}/download` | Attachment for an accessible PDF with the per-version download flag. Returns 403 when download is disabled and 404 when the version is unavailable. |
+| `GET /me/library/bookmarks` | Owner's versioned bookmarks. Revoked bookmarks return only anchor and availability fields. |
+| `PUT /me/library/bookmarks/{id}/versions/{version}/pages/{page}` and `DELETE` at the same URL | Idempotent save/remove for the owner (204). Page 0 anchors a browse-only link. A revoked anchor can still be removed. |
+
+Passage identity is the resource version and ordinal. P03 stores one passage per
+readable page, with the ordinal equal to the physical page. A printed label is
+display metadata. Publishing swaps the current search version in a single transaction
+and keeps the earlier version's file and passage identity until explicitly revoked.
+Student-facing page URLs use `/library/{id}/versions/{version}/pages/{page}`.
+
 ### In-context assistant example
 
 ```json

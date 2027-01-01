@@ -44,6 +44,7 @@ export type Course = {
   revision: number;
   credits: string;
   archived: boolean;
+  resource_count: number;
 };
 export type Enrollment = {
   id: number;
