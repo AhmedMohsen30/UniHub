@@ -1,0 +1,653 @@
+{
+  "contract": "unihub.intent.v1",
+  "mode": "smoke",
+  "dataset_revision": "d1dbc17301708e26e68fec29bb5fa36379677a4732bc3c44f27c769f984e5d87",
+  "model_revision": "unihub.intent.v1-smoke-d1dbc1730170",
+  "dependencies": {
+    "python": "3.11.9",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pydantic": "2.14.4"
+  },
+  "preprocessing": {
+    "word": [
+      1,
+      2
+    ],
+    "char_wb": [
+      3,
+      5
+    ]
+  },
+  "labels": [
+    "grade",
+    "explain",
+    "search",
+    "plan",
+    "quiz",
+    "exam",
+    "revision",
+    "summary",
+    "career",
+    "out_of_scope"
+  ],
+  "thresholds": {
+    "grade": 0.55,
+    "explain": 0.5,
+    "search": 0.5,
+    "plan": 0.55,
+    "quiz": 0.5,
+    "exam": 0.5,
+    "revision": 0.5,
+    "summary": 0.5,
+    "career": 0.5,
+    "out_of_scope": 0.5
+  },
+  "baseline": "grade",
+  "dataset": "examples/p06-queue.csv",
+  "removed_duplicate_ids": [],
+  "seed": 601,
+  "label_definitions": {
+    "grade": "Calculate marks, targets or GPA",
+    "explain": "Explain a concept or worked example",
+    "search": "Locate study material",
+    "plan": "Schedule study within time constraints",
+    "quiz": "Request a short practice set",
+    "exam": "Request a full or timed simulation",
+    "revision": "Review mistakes or prioritize topics",
+    "summary": "Condense a lesson or passage",
+    "career": "Explore roles, skills or qualifications",
+    "out_of_scope": "No supported academic request"
+  },
+  "estimator": "OneVsRestClassifier(LogisticRegression(C=10, class_weight=balanced, solver=liblinear, max_iter=1000))",
+  "features": "FeatureUnion of lowercase L2 TF-IDF blocks, smooth IDF, train only",
+  "threshold_selection": {
+    "grid": [
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8
+    ],
+    "rule": "max validation F1 per label, lowest tie"
+  },
+  "artifact": ".local/models/intent/smoke/model.json",
+  "commands": {
+    "install": "uv sync --locked --python 3.11",
+    "train": "uv run --locked python -m api.intent train --smoke",
+    "predict": "uv run --locked python -m api.intent predict --smoke \"Explain binary search\"",
+    "evaluate": null
+  },
+  "splits": {
+    "train": {
+      "groups": {
+        "c1": [
+          "s24"
+        ],
+        "c2": [
+          "s25"
+        ],
+        "e1": [
+          "s05",
+          "s06"
+        ],
+        "e2": [
+          "s07"
+        ],
+        "e3": [
+          "s08"
+        ],
+        "f1": [
+          "s09"
+        ],
+        "f2": [
+          "s10"
+        ],
+        "f3": [
+          "s11"
+        ],
+        "g1": [
+          "s01",
+          "s02"
+        ],
+        "g2": [
+          "s03"
+        ],
+        "g3": [
+          "s04"
+        ],
+        "m1": [
+          "s28"
+        ],
+        "m2": [
+          "s29"
+        ],
+        "m3": [
+          "s30"
+        ],
+        "o1": [
+          "s26"
+        ],
+        "o2": [
+          "s27"
+        ],
+        "p1": [
+          "s12",
+          "s13"
+        ],
+        "p2": [
+          "s14"
+        ],
+        "p3": [
+          "s15"
+        ],
+        "q1": [
+          "s16"
+        ],
+        "q2": [
+          "s17"
+        ],
+        "r1": [
+          "s20"
+        ],
+        "r2": [
+          "s21"
+        ],
+        "u1": [
+          "s22"
+        ],
+        "u2": [
+          "s23"
+        ],
+        "x1": [
+          "s18"
+        ],
+        "x2": [
+          "s19"
+        ]
+      },
+      "counts": {
+        "rows": 30,
+        "families": 27,
+        "compound_rows": 3,
+        "ambiguous_rows": 0,
+        "ambiguous_families": 0,
+        "families_by_intent": {
+          "grade": 5,
+          "explain": 4,
+          "search": 4,
+          "plan": 5,
+          "quiz": 2,
+          "exam": 2,
+          "revision": 2,
+          "summary": 2,
+          "career": 2,
+          "out_of_scope": 2
+        },
+        "families_by_language": {
+          "ar": 4,
+          "ar-EG": 8,
+          "en": 11,
+          "franco": 3,
+          "mixed": 4
+        },
+        "families_by_intent_language": {
+          "grade": {
+            "ar": 0,
+            "ar-EG": 1,
+            "en": 2,
+            "franco": 1,
+            "mixed": 2
+          },
+          "explain": {
+            "ar": 1,
+            "ar-EG": 1,
+            "en": 1,
+            "franco": 1,
+            "mixed": 1
+          },
+          "search": {
+            "ar": 0,
+            "ar-EG": 1,
+            "en": 1,
+            "franco": 0,
+            "mixed": 2
+          },
+          "plan": {
+            "ar": 1,
+            "ar-EG": 1,
+            "en": 2,
+            "franco": 1,
+            "mixed": 1
+          },
+          "quiz": {
+            "ar": 0,
+            "ar-EG": 1,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "exam": {
+            "ar": 1,
+            "ar-EG": 0,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "revision": {
+            "ar": 0,
+            "ar-EG": 1,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "summary": {
+            "ar": 1,
+            "ar-EG": 0,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "career": {
+            "ar": 0,
+            "ar-EG": 1,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "out_of_scope": {
+            "ar": 0,
+            "ar-EG": 1,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          }
+        }
+      }
+    },
+    "validation": {
+      "groups": {
+        "c3": [
+          "s39"
+        ],
+        "e4": [
+          "s33"
+        ],
+        "f4": [
+          "s34"
+        ],
+        "g4": [
+          "s31"
+        ],
+        "m4": [
+          "s41"
+        ],
+        "o3": [
+          "s40"
+        ],
+        "p4": [
+          "s32"
+        ],
+        "q3": [
+          "s35"
+        ],
+        "r3": [
+          "s37"
+        ],
+        "u3": [
+          "s38"
+        ],
+        "x3": [
+          "s36"
+        ]
+      },
+      "counts": {
+        "rows": 11,
+        "families": 11,
+        "compound_rows": 1,
+        "ambiguous_rows": 1,
+        "ambiguous_families": 1,
+        "families_by_intent": {
+          "grade": 2,
+          "explain": 1,
+          "search": 1,
+          "plan": 2,
+          "quiz": 1,
+          "exam": 1,
+          "revision": 1,
+          "summary": 1,
+          "career": 1,
+          "out_of_scope": 1
+        },
+        "families_by_language": {
+          "ar": 0,
+          "ar-EG": 3,
+          "en": 6,
+          "franco": 1,
+          "mixed": 1
+        },
+        "families_by_intent_language": {
+          "grade": {
+            "ar": 0,
+            "ar-EG": 1,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "explain": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "search": {
+            "ar": 0,
+            "ar-EG": 1,
+            "en": 0,
+            "franco": 0,
+            "mixed": 0
+          },
+          "plan": {
+            "ar": 0,
+            "ar-EG": 1,
+            "en": 0,
+            "franco": 0,
+            "mixed": 1
+          },
+          "quiz": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "exam": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "revision": {
+            "ar": 0,
+            "ar-EG": 1,
+            "en": 0,
+            "franco": 0,
+            "mixed": 0
+          },
+          "summary": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "career": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "out_of_scope": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 0,
+            "franco": 1,
+            "mixed": 0
+          }
+        }
+      }
+    },
+    "test": {
+      "groups": {
+        "c4": [
+          "s50"
+        ],
+        "e5": [
+          "s42"
+        ],
+        "f5": [
+          "s45"
+        ],
+        "g5": [
+          "s43"
+        ],
+        "m5": [
+          "s52"
+        ],
+        "o4": [
+          "s51"
+        ],
+        "p5": [
+          "s44"
+        ],
+        "q4": [
+          "s46"
+        ],
+        "r4": [
+          "s48"
+        ],
+        "u4": [
+          "s49"
+        ],
+        "x4": [
+          "s47"
+        ]
+      },
+      "counts": {
+        "rows": 11,
+        "families": 11,
+        "compound_rows": 1,
+        "ambiguous_rows": 1,
+        "ambiguous_families": 1,
+        "families_by_intent": {
+          "grade": 2,
+          "explain": 1,
+          "search": 1,
+          "plan": 2,
+          "quiz": 1,
+          "exam": 1,
+          "revision": 1,
+          "summary": 1,
+          "career": 1,
+          "out_of_scope": 1
+        },
+        "families_by_language": {
+          "ar": 1,
+          "ar-EG": 2,
+          "en": 5,
+          "franco": 2,
+          "mixed": 1
+        },
+        "families_by_intent_language": {
+          "grade": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 0,
+            "franco": 1,
+            "mixed": 1
+          },
+          "explain": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "search": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "plan": {
+            "ar": 0,
+            "ar-EG": 1,
+            "en": 0,
+            "franco": 0,
+            "mixed": 1
+          },
+          "quiz": {
+            "ar": 1,
+            "ar-EG": 0,
+            "en": 0,
+            "franco": 0,
+            "mixed": 0
+          },
+          "exam": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "revision": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          },
+          "summary": {
+            "ar": 0,
+            "ar-EG": 1,
+            "en": 0,
+            "franco": 0,
+            "mixed": 0
+          },
+          "career": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 0,
+            "franco": 1,
+            "mixed": 0
+          },
+          "out_of_scope": {
+            "ar": 0,
+            "ar-EG": 0,
+            "en": 1,
+            "franco": 0,
+            "mixed": 0
+          }
+        }
+      }
+    }
+  },
+  "reviewed": {
+    "rows": 0,
+    "families": 0,
+    "compound_rows": 0,
+    "ambiguous_rows": 0,
+    "ambiguous_families": 0,
+    "families_by_intent": {
+      "grade": 0,
+      "explain": 0,
+      "search": 0,
+      "plan": 0,
+      "quiz": 0,
+      "exam": 0,
+      "revision": 0,
+      "summary": 0,
+      "career": 0,
+      "out_of_scope": 0
+    },
+    "families_by_language": {
+      "ar": 0,
+      "ar-EG": 0,
+      "en": 0,
+      "franco": 0,
+      "mixed": 0
+    },
+    "families_by_intent_language": {
+      "grade": {
+        "ar": 0,
+        "ar-EG": 0,
+        "en": 0,
+        "franco": 0,
+        "mixed": 0
+      },
+      "explain": {
+        "ar": 0,
+        "ar-EG": 0,
+        "en": 0,
+        "franco": 0,
+        "mixed": 0
+      },
+      "search": {
+        "ar": 0,
+        "ar-EG": 0,
+        "en": 0,
+        "franco": 0,
+        "mixed": 0
+      },
+      "plan": {
+        "ar": 0,
+        "ar-EG": 0,
+        "en": 0,
+        "franco": 0,
+        "mixed": 0
+      },
+      "quiz": {
+        "ar": 0,
+        "ar-EG": 0,
+        "en": 0,
+        "franco": 0,
+        "mixed": 0
+      },
+      "exam": {
+        "ar": 0,
+        "ar-EG": 0,
+        "en": 0,
+        "franco": 0,
+        "mixed": 0
+      },
+      "revision": {
+        "ar": 0,
+        "ar-EG": 0,
+        "en": 0,
+        "franco": 0,
+        "mixed": 0
+      },
+      "summary": {
+        "ar": 0,
+        "ar-EG": 0,
+        "en": 0,
+        "franco": 0,
+        "mixed": 0
+      },
+      "career": {
+        "ar": 0,
+        "ar-EG": 0,
+        "en": 0,
+        "franco": 0,
+        "mixed": 0
+      },
+      "out_of_scope": {
+        "ar": 0,
+        "ar-EG": 0,
+        "en": 0,
+        "franco": 0,
+        "mixed": 0
+      }
+    }
+  },
+  "missing_reviewed_labels": [
+    "grade",
+    "explain",
+    "search",
+    "plan",
+    "quiz",
+    "exam",
+    "revision",
+    "summary",
+    "career",
+    "out_of_scope"
+  ],
+  "untrained_labels": []
+}

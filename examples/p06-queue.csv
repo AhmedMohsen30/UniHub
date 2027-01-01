@@ -1,0 +1,53 @@
+example_id,family_id,split,language,intents,ambiguous,origin,review,permission_ref,message
+s01,g1,train,en,grade,no,synthetic,pending,,Calculate the grade I need to pass physics
+s02,g1,train,ar-EG,grade,no,synthetic,pending,,احسبلي محتاج كام عشان أنجح في الفيزياء
+s03,g2,train,mixed,grade,no,synthetic,pending,,احسبلي ال GPA لو جبت امتياز
+s04,g3,train,franco,grade,no,synthetic,pending,,e7sebly daraget el midterm bel nesba
+s05,e1,train,en,explain,no,synthetic,pending,,Explain how a heap works
+s06,e1,train,ar-EG,explain,no,synthetic,pending,,اشرحلي الكومة بتشتغل إزاي
+s07,e2,train,franco,explain,no,synthetic,pending,,eshra7ly ya3ny eh pointer
+s08,e3,train,ar,explain,no,synthetic,pending,,اشرح لي الفرق بين الخيط والعملية
+s09,f1,train,en,search,no,synthetic,pending,,Find the lecture slides on sorting
+s10,f2,train,ar-EG,search,no,synthetic,pending,,دورلي على كتاب عن الشبكات
+s11,f3,train,mixed,search,no,synthetic,pending,,فين ملفات ال lab بتاع قواعد البيانات
+s12,p1,train,en,plan,no,synthetic,pending,,Plan my study sessions this week
+s13,p1,train,ar-EG,plan,no,synthetic,pending,,اعمل لي خطة مذاكرة للأسبوع ده
+s14,p2,train,franco,plan,no,synthetic,pending,,3ayez gadwal lel shahr da
+s15,p3,train,ar,plan,no,synthetic,pending,,نظم وقت المذاكرة قبل يوم الخميس
+s16,q1,train,en,quiz,no,synthetic,pending,,Quiz me on limits
+s17,q2,train,ar-EG,quiz,no,synthetic,pending,,اعمل لي كويز صغير في الإحصاء
+s18,x1,train,en,exam,no,synthetic,pending,,Create a timed mock exam in algebra
+s19,x2,train,ar,exam,no,synthetic,pending,,أريد امتحاناً تجريبياً شاملاً في البرمجة
+s20,r1,train,en,revision,no,synthetic,pending,,Help me revise my weakest topics
+s21,r2,train,ar-EG,revision,no,synthetic,pending,,راجع معايا غلطاتي في التفاضل
+s22,u1,train,en,summary,no,synthetic,pending,,Summarize the chapter about graphs
+s23,u2,train,ar,summary,no,synthetic,pending,,لخص المحاضرة الثالثة في نقاط
+s24,c1,train,en,career,no,synthetic,pending,,What skills do I need for a career in cloud engineering
+s25,c2,train,ar-EG,career,no,synthetic,pending,,أنهي شهادات هتفيدني في شغل تحليل البيانات
+s26,o1,train,en,out_of_scope,no,synthetic,pending,,Order a pizza for delivery
+s27,o2,train,ar-EG,out_of_scope,no,synthetic,pending,,احجزلي تذكرة سينما بكرة
+s28,m1,train,en,grade|plan,no,synthetic,pending,,Calculate my target grade and plan my study time for calculus
+s29,m2,train,mixed,grade|plan,no,synthetic,pending,,احسبلي المطلوب في الفاينل و plan my study sessions
+s30,m3,train,mixed,search|explain,no,synthetic,pending,,Find the slides بتاعة ال cache واشرحلي أول مثال
+s31,g4,validation,en,grade,no,synthetic,pending,,Calculate my weighted grade in music
+s32,p4,validation,mixed,plan,no,synthetic,pending,,Plan my study time يوم السبت
+s33,e4,validation,en,explain,no,synthetic,pending,,Explain why recursion stops
+s34,f4,validation,ar-EG,search,yes,synthetic,pending,,دورلي على ملفات المادة دي
+s35,q3,validation,en,quiz,no,synthetic,pending,,Quiz me on trees
+s36,x3,validation,en,exam,no,synthetic,pending,,Set a mock exam for networks
+s37,r3,validation,ar-EG,revision,no,synthetic,pending,,راجع معايا مسائل الاحتمالات
+s38,u3,validation,en,summary,no,synthetic,pending,,Summarize the recording
+s39,c3,validation,en,career,no,synthetic,pending,,List career options in design
+s40,o3,validation,franco,out_of_scope,no,synthetic,pending,,3ayez ashtry 3arabeya
+s41,m4,validation,ar-EG,grade|plan,no,synthetic,pending,,احسبلي هدفي للترم واعمل لي خطة مذاكرة للعيد
+s42,e5,test,en,explain,no,synthetic,pending,,Explain hash collisions
+s43,g5,test,franco,grade,no,synthetic,pending,,e7sebly el GPA ba3d el summer
+s44,p5,test,ar-EG,plan,no,synthetic,pending,,اعمل لي خطة مذاكرة للإجازة
+s45,f5,test,en,search,no,synthetic,pending,,Find a textbook on compilers
+s46,q4,test,ar,quiz,no,synthetic,pending,,اختبرني بسؤالين عن المصفوفات
+s47,x4,test,en,exam,no,synthetic,pending,,I want a practice exam on ethics
+s48,r4,test,en,revision,no,synthetic,pending,,Revise the parts I missed on Friday
+s49,u4,test,ar-EG,summary,yes,synthetic,pending,,لخص الجزء ده
+s50,c4,test,franco,career,no,synthetic,pending,,abda2 ezay shoghl mobile developer
+s51,o4,test,en,out_of_scope,no,synthetic,pending,,Book a train to Paris
+s52,m5,test,mixed,grade|plan,no,synthetic,pending,,احسبلي الدرجة اللي محتاجها في الكيمياء و plan my study time tonight
