@@ -7,7 +7,7 @@ UniHub is a local CS graduation project. The two roles are Student and Super Adm
 1. Read the requested file in `prompts/` and `docs/PROGRESS.md` first. Check the relevant entries, actual diff and local repository instructions. Use the sections listed in the prompt. `docs/01-PRODUCT.md` sets scope, `docs/02-RULES.md` sets calculations and `docs/09-DELIVERY.md` defines acceptance.
 2. Start from verified prerequisites. Implement only the current prompt. Summarize affected files briefly, then execute without stopping at a plan. If a prerequisite is missing, do independent work and record the exact gap.
 3. Use the real project commands recorded in P00. Preserve compatible tooling. Write tests alongside code. Never delete assertions, skip failing cases or label a simulated run as live. Fix failures in scope and flag external blockers.
-4. Update `docs/PROGRESS.md` last with concrete commands, outcomes, contracts and open questions. If the repository permits local commits and checks are green, stage only verified phase changes. Do not include unrelated changes, push, merge or deploy. Stop after the requested phase.
+4. Work directly on `main` for every phase, including phases whose prompt suggests a separate branch. Update `docs/PROGRESS.md` last with concrete commands, outcomes, contracts and open questions. Once checks pass, stage only verified phase changes, commit on `main` and push to `origin/main`. Stop after the requested phase. Deployment requires a separate request.
 
 ## Product invariants
 
