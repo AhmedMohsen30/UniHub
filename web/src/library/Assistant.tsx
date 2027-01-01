@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { json, type Translate } from "../academic";
 import { Icon } from "../Icons";
 import { Button, Card, StatusMessage } from "../ui";
-import { readerPath, type ReaderData } from "./data";
+import type { ReaderData } from "./data";
+import { NoteAction, SourceChip, useNoteAction, type Citation } from "./NoteAction";
 import "./assistant.css";
 
-type Citation = { resourceId: number; version: number; page: number; title?: string };
 type Message = {
   messageId: number;
   question: { text: string; language: string; context: { selection: string | null } };
@@ -16,14 +16,11 @@ type Message = {
 };
 type History = { items: Message[]; before: number | null };
 
-function Turn({ t, message }: { t: Translate; message: Message }) {
+function Turn({ t, message, action }: {
+  t: Translate; message: Message; action: ReturnType<typeof useNoteAction>;
+}) {
   function source(ref: Citation, index: number) {
-    return <a className="source-chip badge" key={index}
-      href={readerPath({ id: ref.resourceId, version: ref.version }, ref.page)}>
-      <Icon name="policy" size={15} />
-      <span><bdi>{ref.title ?? t("Source", "المصدر")}</bdi> · <bdi>v{ref.version}</bdi>
-        {" · "}{t("Page", "صفحة")} <bdi>{ref.page}</bdi> ↗</span>
-    </a>;
+    return <SourceChip key={index} t={t} source={ref} />;
   }
   return <article className="chat-turn">
     <div className="chat-question"><bdi>{message.question.text}</bdi></div>
@@ -40,6 +37,8 @@ function Turn({ t, message }: { t: Translate; message: Message }) {
           })}
         </div>}
     {message.citations.map(source)}
+    {message.state === "grounded" && message.citations.length > 0 &&
+      <NoteAction t={t} id={message.messageId} action={action} />}
     {message.state === "generation_unavailable" && <>
       <strong>{t("Search excerpts", "مقتطفات من نتائج البحث")}</strong>
       {message.excerpts.map((item, index) => <div className="library-stack" key={index}>
@@ -53,7 +52,9 @@ export function Assistant({ t, data, selection, clear }: {
   t: Translate; data: ReaderData; selection: string; clear: () => void;
 }) {
   const [full, expand] = useState(false);
-  const [path, setPath] = useState("");
+  const [conversation, setConversation] = useState<number | null>(null);
+  const path = "/conversations/" + conversation + "/messages";
+  const noteAction = useNoteAction(conversation);
   const [history, setHistory] = useState<History | null>(null);
   const [revision, retry] = useState(0);
   const [failed, fail] = useState(false);
@@ -77,7 +78,7 @@ export function Assistant({ t, data, selection, clear }: {
       const endpoint = "/conversations/" + id + "/messages";
       const messages = await json<History>(endpoint);
       if (active) {
-        setPath(endpoint);
+        setConversation(id);
         setHistory(messages);
         fail(false);
       }
@@ -126,16 +127,31 @@ export function Assistant({ t, data, selection, clear }: {
     finally { setBusy(false); }
   }
 
-  const body = <Card className="reader-chat" dir={direction} aria-label={name}>
+  function returnToReader() {
+    if (noteAction.busy) return;
+    if (noteAction.preview) void noteAction.cancel(() => dialog.current?.close());
+    else dialog.current?.close();
+  }
+
+  const body = <Card className="reader-chat" dir={direction} aria-label={name} onKeyDown={event => {
+    if (event.key === "Escape" && (noteAction.preview || noteAction.busy)) {
+      event.preventDefault();
+      void noteAction.cancel();
+    }
+  }}>
     <div className="library-between chat-heading">
       <div className="library-identity">
         {full ? <Button variant="icon" compact aria-label={t("Return to page", "ارجع للصفحة")}
-          onClick={() => dialog.current?.close()}><Icon name="arrow" /></Button>
+          onClick={returnToReader}><Icon name="arrow" /></Button>
           : <span className="library-tile"><Icon name="sparkles" size={19} /></span>}
         <h2>{name}</h2>
       </div>
-      {!full && <Button variant="icon" compact className="chat-expand" aria-label={t("Full chat", "افتح المحادثة بالكامل")}
-        onClick={() => expand(true)}><Icon name="enlarge" size={17} /></Button>}
+      <div className="library-actions">
+        <a className="chat-notes" href="/notes">{t("My notes", "ملاحظاتي")}</a>
+        {!full && <Button variant="icon" compact className="chat-expand" aria-label={t("Full chat", "افتح المحادثة بالكامل")}
+          disabled={noteAction.busy || !!noteAction.preview}
+          onClick={() => expand(true)}><Icon name="enlarge" size={17} /></Button>}
+      </div>
     </div>
     <div className="chat-context">
       <Icon name="book" size={18} />
@@ -148,7 +164,7 @@ export function Assistant({ t, data, selection, clear }: {
       {history?.items.length === 0 && !busy && <p>{t(
         "Ask about the page or select a sentence in the PDF. Use text view to select a shorter passage.",
         "اسأل عن الصفحة أو حدّد جملة في الملف. لو عايز تختار جزء أصغر استخدم عرض النص.")}</p>}
-      {history?.items.map(message => <Turn key={message.messageId} message={message} t={t} />)}
+      {history?.items.map(message => <Turn key={message.messageId} message={message} t={t} action={noteAction} />)}
       {busy && <StatusMessage live>{t("Finding approved sources…", "بدوّر في المصادر المعتمدة…")}</StatusMessage>}
       {!history && !failed && <StatusMessage live>{t("Loading conversation…", "بحمّل المحادثة…")}</StatusMessage>}
       {failed && <StatusMessage tone="error">{t("Could not update the conversation.", "المحادثة ما اتحدّثتش.")}
@@ -192,7 +208,12 @@ export function Assistant({ t, data, selection, clear }: {
   return <>
     <Button className="chat-mobile-open" variant="primary" onClick={() => expand(true)}>
       <Icon name="sparkles" />{name}</Button>
-    {full ? <dialog ref={dialog} className="chat-sheet" aria-label={name} onClose={() => {
+    {full ? <dialog ref={dialog} className="chat-sheet" aria-label={name} onCancel={event => {
+      if (noteAction.preview || noteAction.busy) {
+        event.preventDefault();
+        void noteAction.cancel();
+      }
+    }} onClose={() => {
       returnFocus.current = true;
       expand(false);
     }}>

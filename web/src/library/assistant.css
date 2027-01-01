@@ -128,6 +128,49 @@ body:has(.chat-sheet[open]) { overflow: hidden; }
 .chat-sheet .chat-answer { line-height: 1.9; }
 .chat-sheet .source-chip { font-size: .9375rem; padding-inline: 0; background: none; }
 .chat-sheet .chat-compose { background: var(--surface); border-radius: 16px; padding: 12px 15px; }
+.chat-notes { color: var(--muted); font-size: .875rem; }
+.note-prompt {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+}
+.note-preview.card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+[data-theme=dark] .note-preview.card { background: #182d43; border-color: #38615f; }
+.note-preview-header {
+  flex-wrap: nowrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 9px;
+}
+.note-preview-header h3 { font-size: 1rem; }
+.note-preview-header h3:focus { outline-offset: 3px; }
+.note-title { flex-wrap: nowrap; }
+.note-title h3, .notes-workspace { overflow-wrap: anywhere; }
+.note-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.note-preview .note-text { color: var(--muted); }
+.chat-sheet .note-preview .source-chip {
+  padding-inline: 11px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  font-size: .8125rem;
+}
+.source-chip svg, .note-preview-header svg { flex: none; }
+.note-preview-actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+}
+.note-preview-actions .button-secondary { background: var(--surface); }
+.notes-workspace { max-width: 780px; }
+.notes-workspace .page-heading { margin-bottom: 0; }
+.note-private-label { color: var(--accent); }
+.notes-list { padding: 0; margin: 0; list-style: none; }
+.notes-list li { display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; }
+.notes-list li + li { border-top: 1px solid var(--line); }
+.notes-list svg { flex: none; color: var(--accent); }
 @media (max-width: 1050px) {
   .library-reader-grid > .reader-chat { display: none; }
   .library-reader-grid .chat-mobile-open { display: inline-flex; grid-row: 1; }

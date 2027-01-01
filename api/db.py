@@ -312,3 +312,27 @@ class Exchange(Record, Base):
     question: Mapped[dict] = mapped_column(JSONB)
     reply: Mapped[dict] = mapped_column(JSONB)
     retrieval: Mapped[dict] = mapped_column(JSONB)
+
+
+class ActionProposal(Record, Base):
+    __tablename__ = "action_proposals"
+    student_id: Mapped[int] = mapped_column(ForeignKey("student_profiles.user_id"), index=True)
+    conversation_id: Mapped[int] = mapped_column(ForeignKey("conversations.id"))
+    message_id: Mapped[int] = mapped_column(ForeignKey("exchanges.id"))
+    message_revision: Mapped[int]
+    kind: Mapped[str]
+    payload: Mapped[dict] = mapped_column(JSONB)
+    source_revisions: Mapped[dict[str, int]] = mapped_column(JSONB)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    state: Mapped[str] = mapped_column(default="pending")
+    __table_args__ = (
+        CheckConstraint("kind = 'save_note'"),
+        CheckConstraint("state IN ('pending', 'cancelled', 'confirmed')"),
+    )
+
+
+class Note(Base):
+    __tablename__ = "notes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("action_proposals.id"), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

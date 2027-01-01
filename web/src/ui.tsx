@@ -1,11 +1,11 @@
-import { cloneElement, useId, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useId, type ComponentPropsWithRef, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
 
 export function Button({
   variant = "secondary",
   compact = false,
   className = "",
   ...props
-}: ComponentPropsWithoutRef<"button"> & {
+}: ComponentPropsWithRef<"button"> & {
   variant?: "primary" | "secondary" | "icon";
   compact?: boolean;
 }) {

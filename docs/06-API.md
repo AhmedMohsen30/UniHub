@@ -162,7 +162,7 @@ The locator's `passageId` is P03's ordinal within that version. Unsupported clai
 or invented locators give `insufficient_evidence` with no citations. Provider failure
 gives `generation_unavailable` with separate search excerpts (`source, quote, title`).
 Withdrawn evidence in history gives `source_unavailable` with historical anchors only.
-All links use the immutable P03 page route. No action endpoints are included.
+All links use the immutable P03 page route. P05 adds the explicit save flow below.
 
 Admin version previews add `warnings` keyed by physical page (`text_missing` or
 `boilerplate`). Raw text and page images remain available for inspection. New affected
@@ -171,6 +171,59 @@ versions keep their identifiers and status. Retrieval rechecks actual text per p
 Student page responses add `highlights` with sentence text and PDF rectangles in
 percentages of the rendered page (left, top, width, height). Use text view for arbitrary
 selections, rotated pages, long text layers or missing geometry.
+
+## P05 implemented contracts
+
+All routes use the Student session and private, non-cacheable responses. Each action
+belongs to the authenticated account and the owned conversation and message supplied
+at creation. The only accepted action kind is `save_note`.
+
+| Method and path under `/api/v1` | Request and result |
+|---|---|
+| `POST /actions` | Send `kind, conversation_id, message_id`. Returns 201 with `id, kind, conversation_id, message_id, revision, expires_at, state, payload`. |
+| `PATCH /actions/{id}` | Send `expected_revision, title`. Returns the replacement preview under the same ID with a new revision and expiry. |
+| `POST /actions/{id}/cancel` | Send `expected_revision`. Returns 204 for cancellation and matching cancellation retries. |
+| `POST /actions/{id}/confirm` | Send only `expected_revision`. Returns 200 with `{note_id}` for the first committed confirmation and every matching retry. |
+| `GET /me/notes?before={noteId}` | Up to 30 owner-only rows with `id, title`, newest by ID. Returns `items, before`. A null cursor ends the list. |
+| `GET /me/notes/{id}` | Returns `id, title, text, language, citations`. Each citation adds current `available` and retains the original resource, version, passage and physical page. |
+
+The preview payload is the full text returned by the assistant, answer language,
+note title and citation locators with source titles. The default title uses the
+question, with whitespace collapsed and a 180-character limit. Only the title is
+editable. The API returns the trimmed replacement title for review. Confirmation
+and cancellation reject all extra fields. An unknown or foreign proposal, note or
+message gives 404. A closed, stale or expired preview and withdrawn or unsupported
+evidence give 409 with a specific `detail` code. Preview validity lasts 15 minutes.
+
+### Confirmation service and later actions
+
+- The proposal binds the Student, conversation, message ID and message revision,
+  typed payload and proposal revision, expiration, and every cited resource
+  version ID and its revision. The service resolves physical page and passage from
+  the stored answer, with approved and published indexed evidence. The edit
+  endpoint builds a new snapshot under a row lock and advances the revision.
+- A confirm acquires the owner-scoped proposal row lock, checks the expected
+  revision and current message ownership, then checks pending state and expiry.
+  It checks the message revision, rebuilds the payload and validates every cited
+  version, exact passage and quote. It takes shared locks on cited version rows,
+  which serialize the new write with the admin's exclusive revoke or publish lock.
+  An intervening source revision, including supersession, requires a fresh preview.
+- The service inserts the Note and marks the proposal confirmed in one transaction.
+  The unique `notes.proposal_id` is the durable result binding. On replay the same
+  owner and proposal revision resolve that row before the write-time expiry and
+  evidence checks. A lost response remains recoverable after expiration or
+  withdrawal. The replay only returns the existing note ID.
+- Note reads resolve the confirmed proposal's exact saved text and citations. An
+  earlier published edition stays linked while accessible. Revocation removes
+  navigation to that locator while preserving the owner's snapshot. There is no
+  fallback to another edition. Dismissal and Escape use the cancel endpoint.
+  Leaving the page without a decision lets the pending preview expire.
+- P11 task, P12 card and P15 project actions can extend this contract with their
+  own strict input and payload types, domain validators, relevant expected revisions,
+  and typed result IDs. Each handler must display the full proposed change, acquire
+  any target/source locks, apply the write and store its unique proposal-to-result
+  binding within the same transaction. Then it can replay the original result
+  through the same owner, revision and state checks. P05 enables note saving only.
 
 ## Later route groups
 

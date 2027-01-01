@@ -50,3 +50,14 @@ erDiagram
 ## Migration order for the first discussion
 
 Users and profiles → catalog and policies → terms, enrollments and components → resources, versions and pages → conversations, messages and citations → notes and action previews. Seed two synthetic students and a Super Admin. Test that changing one student's institution leaves past enrollment snapshots and the other student's dashboard unchanged. Add later modules when their ticket starts.
+
+## P05 confirmed notes
+
+Migration `0006_actions` stores the owner, conversation, exchange and its revision,
+typed note payload, cited version revisions, proposal revision, expiry and state in
+`action_proposals`. The confirmed proposal supplies the note's immutable content
+and owner. The `notes` row has its own stable ID and a unique foreign key to its
+proposal. The transaction changes the proposal state and inserts the note together.
+The locator snapshot keeps the resource ID, version number, passage ordinal and
+physical page exactly as cited. Read-time access checks determine whether each
+locator can be followed. [Action API and transaction contract](06-API.md#p05-implemented-contracts)

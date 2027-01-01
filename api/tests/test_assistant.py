@@ -49,8 +49,7 @@ def publish(client, library, content):
     return locator, preview(client, locator)["id"]
 
 
-@pytest.fixture
-def chat(client, library, monkeypatch):
+def prepare_chat(client, library, monkeypatch):
     monkeypatch.setenv("UNIHUB_PROVIDER_MODE", "extractive")
     locator, resource = publish(client, library, FIXTURE.read_bytes())
     login(client, 0)
@@ -64,6 +63,11 @@ def chat(client, library, monkeypatch):
         },
         locator,
     )
+
+
+@pytest.fixture
+def chat(client, library, monkeypatch):
+    return prepare_chat(client, library, monkeypatch)
 
 
 def test_demo_and_scope(client, chat, db):

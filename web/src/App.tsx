@@ -9,6 +9,7 @@ import { request } from "./request";
 import { Library } from "./library/Library";
 import { LibraryAdmin, ResourceReview } from "./library/LibraryAdmin";
 import { Reader } from "./library/Reader";
+import { Notes, PrivateNote, notesRoute } from "./library/Notes";
 import { readerRoute, reviewRoute } from "./library/data";
 import "./library/library.css";
 
@@ -21,10 +22,11 @@ type Account = {
 type Status = "loading" | "ready" | "offline";
 const path = window.location.pathname;
 const reading = readerRoute.exec(path);
+const notes = notesRoute.exec(path);
 const reviewing = reviewRoute.exec(path);
 const studentLibrary = path === "/library" || !!reading;
 const adminLibrary = path === "/admin/resources" || !!reviewing;
-const protectedPage = studentLibrary || adminLibrary ||
+const protectedPage = studentLibrary || adminLibrary || !!notes ||
   ["/dashboard", "/admin", "/onboarding", "/grades"].includes(path);
 const registering = path === "/register";
 
@@ -37,7 +39,7 @@ function accountPath(account: Account, destination: string) {
   const target = candidate.pathname;
   const allowed = account.home === "/admin"
     ? target === "/admin/resources" || reviewRoute.test(target)
-    : ["/onboarding", "/grades", "/library"].includes(target) || readerRoute.test(target);
+    : ["/onboarding", "/grades", "/library"].includes(target) || readerRoute.test(target) || notesRoute.test(target);
   return allowed ? candidate.pathname + candidate.search : account.home;
 }
 
@@ -71,7 +73,7 @@ export default function App() {
       try {
         const session = await request("/me");
         if (session.status === 401) {
-          if (protectedPage) return go(studentLibrary || adminLibrary
+          if (protectedPage) return go(studentLibrary || adminLibrary || notes
             ? "/sign-in?next=" + encodeURIComponent(path + window.location.search)
             : "/sign-in");
         } else {
@@ -188,6 +190,7 @@ export default function App() {
         : reviewing ? t("Resources › Review queue", "المصادر ‹ طابور المراجعة")
         : adminLibrary ? t("Resources", "المصادر")
         : reading ? t("Library › Reader", "المكتبة ‹ القارئ")
+        : notes ? t("My notes", "ملاحظاتي")
         : studentLibrary ? t("Library", "المكتبة") : homeTitle
     : t("University workspace", "مساحة الجامعة");
 
@@ -219,6 +222,8 @@ export default function App() {
         <Grades t={t} />
       ) : user && reading ? (
         <Reader t={t} resourceId={Number(reading[1])} version={Number(reading[2])} page={Number(reading[3])} />
+      ) : user && notes ? (
+        notes[1] ? <PrivateNote t={t} id={notes[1]} /> : <Notes t={t} />
       ) : user && studentLibrary ? (
         <Library t={t} />
       ) : user && reviewing ? (
