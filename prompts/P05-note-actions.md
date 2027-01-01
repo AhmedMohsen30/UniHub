@@ -33,12 +33,16 @@ Verify the P1.5 entry in `docs/PROGRESS.md` and reuse its shared components. Fol
 2. Implement preview, cancel and confirm. Revalidate owner and source on confirm and save one result transactionally. Bind retries to the original note ID.
 3. Show title, excerpt and source before confirmation. If edited, replace the old preview. Handle dismissal, keyboard cancellation and successful saves.
 4. Build a private note list and detail view with links to the original version or a clear unavailable state. Document the action service for later task and card saves.
+5. Document how the confirmation service binds an exact preview to one owner, conversation, source version, revision and result ID. Define how later task, card and project actions can reuse it. Keep only note saving enabled here.
+6. Keep a saved note readable by its owner when its source is withdrawn. Mark the original link unavailable and prevent a new save from a withdrawn or unsupported answer.
 
 ## Tests
 
 - Preview and cancel without adding a note. Confirm twice concurrently and verify one durable row.
 - Reject another owner, payload substitution, stale revision and expired preview.
 - Refresh and follow the note back to its exact source. Verify owner isolation.
+- Use two independent sessions for the same student to race confirmations, then retry after a lost response. Both successful responses must identify the same note. Revoke a source between preview and confirmation and verify zero new notes.
+- Reprocess the PDF after saving. Open the note in a fresh session, follow its original physical page, then revoke that version and verify no redirect to a replacement page.
 
 ## Not in this phase
 
@@ -49,6 +53,7 @@ Flashcard or task writes, automatic actions or public notes.
 - [ ] Capture the in-scope app states with Playwright, compare with the linked targets and fix visual drift. Log exact matches, partial coverage and remaining differences separately from offline reference checks.
 
 - [ ] One explicit confirmation produces one private note that survives a fresh session.
+- [ ] T07 passes across sessions. The handoff records the transaction, replay and source validation rules for P11, P12 and P15.
 - [ ] Run the documented lint, type checks, tests and build for the affected apps. Record commands and observed results.
 - [ ] Append `docs/PROGRESS.md` section P05 with evidence, changed contracts, decisions, deferred work and open questions.
 - [ ] When green, make a local commit of this phase's files only if allowed by the repository workflow. Suggested message `P05: confirmed actions and private notes`. Otherwise report the pending diff. Never push or merge.
