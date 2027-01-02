@@ -1,5 +1,5 @@
 import os
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 
@@ -136,6 +136,8 @@ class Term(Record, Base):
     student_id: Mapped[int] = mapped_column(ForeignKey("student_profiles.user_id"))
     academic_year: Mapped[int]
     season: Mapped[str]
+    starts_on: Mapped[date | None]
+    ends_on: Mapped[date | None]
     university_id: Mapped[int | None] = mapped_column(ForeignKey("universities.id"))
     policy_id: Mapped[int] = mapped_column(ForeignKey("policy_versions.id"))
     __table_args__ = (
@@ -154,6 +156,7 @@ class AcademicProfile(Record, Base):
     other_department: Mapped[str | None]
     year: Mapped[int]
     target_gpa: Mapped[Decimal | None] = mapped_column(Numeric(8, 4))
+    opening_cutoff: Mapped[date | None]
     opening_credits: Mapped[Decimal] = mapped_column(Numeric(8, 2))
     opening_gpa: Mapped[Decimal | None] = mapped_column(Numeric(8, 4))
     opening_points: Mapped[Decimal | None] = mapped_column(Numeric(16, 6))
@@ -179,10 +182,13 @@ class Enrollment(Record, Base):
     policy_id: Mapped[int] = mapped_column(ForeignKey("policy_versions.id"))
     policy_snapshot: Mapped[dict] = mapped_column(JSONB)
     official_grade: Mapped[str | None]
+    official_status: Mapped[str | None]
+    legacy_history: Mapped[bool] = mapped_column(default=False)
     course_target: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     __table_args__ = (
         ForeignKeyConstraint(["student_id", "term_id"], ["terms.student_id", "terms.id"]),
         UniqueConstraint("student_id", "term_id", "course_id"),
+        UniqueConstraint("student_id", "id", name="enrollment_owner_id"),
         UniqueConstraint("student_id", "course_id", "kind", "attempt"),
         CheckConstraint("attempt > 0"),
         CheckConstraint("requirement IN ('mandatory', 'elective')"),
@@ -190,6 +196,21 @@ class Enrollment(Record, Base):
             "(kind = 'official' AND credits > 0) OR "
             "(kind = 'self_study' AND credits = 0 AND official_grade IS NULL)"
         ),
+    )
+
+
+class AcademicRevision(Base):
+    __tablename__ = "academic_revisions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    student_id: Mapped[int]
+    enrollment_id: Mapped[int]
+    revision: Mapped[int]
+    replaced_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    change: Mapped[str]
+    previous: Mapped[dict] = mapped_column(JSONB)
+    __table_args__ = (
+        ForeignKeyConstraint(["student_id", "enrollment_id"], ["enrollments.student_id", "enrollments.id"]),
+        UniqueConstraint("enrollment_id", "revision"),
     )
 
 

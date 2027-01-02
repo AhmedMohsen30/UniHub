@@ -113,15 +113,18 @@ function Selection({
   close,
 }: Props & { course: Course; close: () => void }) {
   const [kind, setKind] = useState("official");
+  const available = data.terms.filter(term =>
+    !data.enrollments.some(e => e.term_id === term.id && e.course_id === course.id));
   const credits = kind === "official" ? course.credits : "0";
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const requirement = new FormData(e.currentTarget).get("requirement");
+    const fields = new FormData(e.currentTarget);
+    const requirement = fields.get("requirement");
     if (
       await save("/me/enrollments", "POST", {
         course_id: course.id,
         course_revision: course.revision,
-        term_id: data.profile?.current_term_id,
+        term_id: Number(fields.get("term")) || data.profile?.current_term_id,
         kind,
         requirement,
         credits,
@@ -147,6 +150,15 @@ function Selection({
             <option value="elective">{t("Elective", "اختياري")}</option>
           </select>
         </Field>
+        {data.terms.length > 1 && (
+          <Field label={t("Enrollment term", "ترم التسجيل")}>
+            <select name="term" defaultValue={available.find(term => term.id === data.profile?.current_term_id)?.id ?? available[0]?.id}>
+              {available.map(term => <option key={term.id} value={term.id}>
+                {seasons(t)[term.season]} · {term.academic_year}
+              </option>)}
+            </select>
+          </Field>
+        )}
       </div>
       <p>
         {t("Credit hours", "الساعات المعتمدة")} · <bdi dir="ltr">{credits}</bdi>
@@ -270,12 +282,16 @@ function Catalog(props: Props & { admin: boolean }) {
                     {t("Archive", "أرشفة")}
                   </Button>
                 </div>
-              ) : registered ? (
+              ) : registered && data.terms.every(term =>
+                data.enrollments.some(e => e.term_id === term.id && e.course_id === course.id)) ? (
                 <Badge>{t("Enrolled", "مسجلة")}</Badge>
               ) : (
-                <Button compact disabled={busy} onClick={() => edit(course)}>
-                  {t("Choose", "اختيار")}
-                </Button>
+                <div className="actions">
+                  {registered && <Badge>{t("Enrolled", "مسجلة")}</Badge>}
+                  <Button compact disabled={busy} onClick={() => edit(course)}>
+                    {registered ? t("Choose another term", "اختار ترم تاني") : t("Choose", "اختيار")}
+                  </Button>
+                </div>
               )}
             </div>
             {editing === course &&

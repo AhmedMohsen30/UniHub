@@ -7,7 +7,7 @@ from sqlalchemy import delete, select
 from api.academic_inputs import Revision
 from api.academics import EnrollmentView, Student, term_for
 from api.auth import Db
-from api.db import Enrollment, MarkComponent
+from api.db import AcademicRevision, Enrollment, MarkComponent
 from api.final_score import Distribution, GradeBand, SavedComponent, Target, final_score, number
 
 router = APIRouter(prefix="/me/enrollments/{enrollment_id}")
@@ -37,6 +37,53 @@ def components_for(db: Db, row: Enrollment) -> list[SavedComponent]:
         select(MarkComponent).filter_by(enrollment_id=row.id).order_by(MarkComponent.id)
     )
     return [SavedComponent.model_validate(c, from_attributes=True) for c in rows]
+
+
+def snapshot(db: Db, row: Enrollment) -> dict:
+    return {
+        "updated_at": row.updated_at.isoformat(),
+        "policy_id": row.policy_id,
+        "policy": row.policy_snapshot,
+        "status": row.official_status,
+        "grade": row.official_grade,
+        "components": [c.model_dump(mode="json") for c in components_for(db, row)],
+    }
+
+
+def archive(db: Db, row: Enrollment, change: str) -> None:
+    db.add(
+        AcademicRevision(
+            enrollment_id=row.id,
+            student_id=row.student_id,
+            revision=row.revision,
+            change=change,
+            previous=snapshot(db, row),
+        )
+    )
+
+
+@router.get("/revisions")
+def revisions(db: Db, user: Student, enrollment_id: int):
+    row = attempt(db, user.id, enrollment_id)
+    history = db.scalars(
+        select(AcademicRevision)
+        .filter_by(student_id=user.id, enrollment_id=row.id)
+        .order_by(AcademicRevision.revision.desc())
+    )
+    return {
+        "legacy_unavailable": row.legacy_history,
+        "current": snapshot(db, row),
+        "revision": row.revision,
+        "history": [
+            {
+                "revision": r.revision,
+                "replaced_at": r.replaced_at,
+                "change": r.change,
+                "previous": r.previous,
+            }
+            for r in history
+        ],
+    }
 
 
 def saved_target(row: Enrollment, components: list[SavedComponent]) -> dict | None:
@@ -72,6 +119,7 @@ def read_marks(db: Db, user: Student, enrollment_id: int):
 @router.put("/marks")
 def save_marks(db: Db, user: Student, enrollment_id: int, body: Distribution):
     row = attempt(db, user.id, enrollment_id, body.expected_revision, write=True)
+    archive(db, row, "marks")
     db.execute(delete(MarkComponent).where(MarkComponent.enrollment_id == row.id))
     db.add_all(MarkComponent(enrollment_id=row.id, **c.model_dump()) for c in body.components)
     row.revision += 1

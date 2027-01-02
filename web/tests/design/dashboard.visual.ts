@@ -236,7 +236,7 @@ for (const size of ["desktop", "mobile", "narrow"] as const) {
         const rail = page.locator(".rail");
         await expect(widget(page, "course-target")).toContainText("55 / 60");
         await expect(widget(page, "latest-resource")).toContainText("A circular wait");
-        await expect(grid.locator(".card")).toHaveCount(4);
+        await expect(grid.locator(".card")).toHaveCount(5);
         await expect.poll(() => welcome.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth))
           .toBeGreaterThan(0);
         for (const [ar, dark] of [[true, false], [false, false], [false, true], [true, true]]) {

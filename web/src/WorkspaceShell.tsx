@@ -38,7 +38,7 @@ function NavigationItem({ href, label, current, icon }: {
   href: string;
   label: string;
   current: boolean;
-  icon: "home" | "dashboard" | "book" | "cap" | "library" | "policy" | "note";
+  icon: "home" | "dashboard" | "book" | "cap" | "library" | "policy" | "note" | "target";
 }) {
   return (
     <a className="nav-item" href={href} aria-label={label} aria-current={current ? "page" : undefined}>
@@ -84,6 +84,8 @@ function Rail({ t, direction, user, path, busy, onLogout, folded, onFold, compac
             current={["/academics", "/grades", "/onboarding"].includes(path)}
             label={t("Courses and grades", "المواد والدرجات")} icon="cap" />
         )}
+        {user && !admin && <NavigationItem href="/gpa" current={path === "/gpa"}
+          label={t("GPA and history", "المعدل والسجل الدراسي")} icon="target" />}
         {user && (admin
           ? <NavigationItem href="/admin/resources" current={path.startsWith("/admin/resources")}
             label={t("Resources", "المصادر")} icon="policy" />

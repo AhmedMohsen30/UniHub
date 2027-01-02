@@ -13,7 +13,7 @@ def test_dashboard_layout_is_private_validated_and_upgraded_on_read(client, db):
         "revision": 0, "order": list(WIDGETS), "hidden": [], "defaults": list(WIDGETS),
     }
     order = ["saved-notes", "current-term", "latest-resource", "course-target"]
-    for invalid in [["made-up"], ["saved-notes", "saved-notes"], ["gpa"]]:
+    for invalid in [["made-up"], ["saved-notes", "saved-notes"], ["practice"]]:
         for key in ("order", "hidden"):
             data = {"expected_revision": 0, "order": order, "hidden": []}
             assert client.put(url, json={**data, key: invalid}).status_code == 422
@@ -28,7 +28,7 @@ def test_dashboard_layout_is_private_validated_and_upgraded_on_read(client, db):
     assert client.get(url).status_code == client.put(url, json=data).status_code == 403
 
     login(client, 0)
-    assert client.get(url).json()["layout"]["order"] == order
+    assert client.get(url).json()["layout"]["order"] == [*order, "gpa"]
     profile = db.get(StudentProfile, student_id)
     profile.dashboard_layout = {
         "revision": 1, "order": ["retired", "saved-notes", "current-term"],
@@ -36,5 +36,5 @@ def test_dashboard_layout_is_private_validated_and_upgraded_on_read(client, db):
     }
     db.commit()
     migrated = client.get(url).json()["layout"]
-    assert migrated["order"] == ["saved-notes", *WIDGETS[:3]]
+    assert migrated["order"] == ["saved-notes", *WIDGETS[:3], "gpa"]
     assert migrated["hidden"] == ["current-term"]

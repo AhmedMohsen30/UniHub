@@ -2,6 +2,10 @@ import { request } from "./request";
 
 export type Translate = (en: string, ar: string) => string;
 export type Rules = {
+  transcript?: {
+    failure?: string; withdrawn?: string; incomplete?: string; compensation?: string;
+    provenance?: string; source?: string;
+  };
   scale: string;
   pass_percent: string;
   final_min_percent: string;
@@ -18,6 +22,8 @@ export type Department = {
   policy: { version: number; rules: Rules } | null;
 };
 export type Term = {
+  starts_on: string | null;
+  ends_on: string | null;
   id: number;
   academic_year: number;
   season: "fall" | "spring" | "summer";
@@ -33,6 +39,7 @@ export type Profile = {
   current_term_id: number;
   target_gpa: string | null;
   opening_gpa: string | null;
+  opening_cutoff: string | null;
   opening_points: string | null;
   opening_credits: string;
 };
@@ -106,6 +113,10 @@ export async function loadAcademics(admin: boolean): Promise<AcademicData> {
 
 export function explain(error: string, t: Translate) {
   const messages: Record<string, string> = {
+    duplicate_term: t("You already have this term. Choose it from the catalog.", "الترم ده موجود. اختاره من دليل المواد."),
+    term_overlap: t("Check the dates against your other terms.", "راجع التواريخ مع باقي الترمات."),
+    invalid_retake: t("Use a course from the current institution.", "اختار مادة من الجامعة الحالية."),
+    unknown_band: t("Use a grade from this policy.", "اختار تقدير من اللائحة دي."),
     duplicate_code: t(
       "This department already uses that code.",
       "الكود ده مستخدم في القسم.",
@@ -119,8 +130,8 @@ export function explain(error: string, t: Translate) {
       "اختار ترم جديد لتغيير الجامعة أو اللائحة.",
     ),
     opening_overlap: t(
-      "This term overlaps your prior credits.",
-      "الساعات السابقة بتشمل الترم ده.",
+      "Check both term dates. The term must follow your opening balance.",
+      "راجع تاريخ بداية ونهاية الترم. لازم الترم يبدأ بعد تاريخ الرصيد السابق.",
     ),
     invalid_opening: t(
       "Check prior credits, GPA and quality points against the scale.",

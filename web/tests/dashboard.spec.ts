@@ -9,8 +9,8 @@ test("dashboard order, hidden widgets and defaults persist per student", async (
     const customize = page.getByRole("button", { name: "Customize dashboard" });
     const widgets = page.locator("[data-widget]");
     const order = () => widgets.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-widget")));
-    const defaults = ["current-term", "course-target", "latest-resource", "saved-notes"];
-    await expect(widgets).toHaveCount(4);
+    const defaults = ["current-term", "course-target", "latest-resource", "saved-notes", "gpa"];
+    await expect(widgets).toHaveCount(5);
     expect(await order()).toEqual(defaults);
 
     await customize.click();
@@ -24,13 +24,13 @@ test("dashboard order, hidden widgets and defaults persist per student", async (
     await expect(page.getByRole("status")).toHaveText("Layout saved");
     await expect(customize).toBeFocused();
     await page.reload();
-    await expect(widgets).toHaveCount(3);
-    expect(await order()).toEqual(["current-term", "saved-notes", "course-target"]);
+    await expect(widgets).toHaveCount(4);
+    expect(await order()).toEqual(["current-term", "saved-notes", "course-target", "gpa"]);
 
     await registerReader(second);
     await second.goto("/dashboard");
     const secondWidgets = second.locator("[data-widget]");
-    await expect(secondWidgets).toHaveCount(4);
+    await expect(secondWidgets).toHaveCount(5);
     expect(await secondWidgets.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-widget")))).toEqual(defaults);
     await expect(second.getByText("No private notes here yet.")).toBeVisible();
     await expect(second.getByText("No course target saved.")).toBeVisible();
@@ -38,14 +38,14 @@ test("dashboard order, hidden widgets and defaults persist per student", async (
     await customize.click();
     await page.getByRole("checkbox", { name: "Latest approved resource" }).check();
     await page.getByRole("button", { name: "Save layout" }).click();
-    await expect(widgets).toHaveCount(4);
-    expect(await order()).toEqual(["current-term", "saved-notes", "course-target", "latest-resource"]);
+    await expect(widgets).toHaveCount(5);
+    expect(await order()).toEqual(["current-term", "saved-notes", "course-target", "latest-resource", "gpa"]);
     await customize.click();
     await page.getByRole("button", { name: "Restore defaults" }).click();
     await page.getByRole("button", { name: "Save layout" }).click();
     await expect(page.getByRole("status")).toHaveText("Layout saved");
     await page.reload();
-    await expect(widgets).toHaveCount(4);
+    await expect(widgets).toHaveCount(5);
     expect(await order()).toEqual(defaults);
   } finally {
     await second.close();

@@ -2,16 +2,19 @@ import { useState, type ReactNode } from "react";
 import { explain, json, seasons, type Enrollment, type Term, type Translate } from "./academic";
 import { CampusArt } from "./CampusArt";
 import { Icon } from "./Icons";
+import { describe, GpaMetric, type Summary } from "./GpaMetric";
 import { readerPath, useLibraryData, type Source } from "./library/data";
 import { notePath } from "./library/NoteAction";
 import { targetLabel, targetStatus, type SavedTarget } from "./marks";
 import { ActionLink, Button, Card, StatusMessage } from "./ui";
 import "./dashboard.css";
 
-type Widget = "current-term" | "course-target" | "latest-resource" | "saved-notes";
+type Widget = "current-term" | "course-target" | "latest-resource" | "saved-notes" | "gpa";
 type Layout = { revision: number; order: Widget[]; hidden: Widget[]; defaults: Widget[] };
 type RecentSource = Source & { page?: number };
 type Data = {
+  gpa: Summary;
+  gpa_exclusions: string[];
   layout: Layout;
   term: Term | null;
   enrollments: Enrollment[];
@@ -23,6 +26,7 @@ type Data = {
 
 function titles(t: Translate): Record<Widget, string> {
   return {
+    gpa: t("Cumulative GPA", "المعدل التراكمي"),
     "current-term": t("Current term", "الترم الحالي"),
     "course-target": t("Course target", "هدف المادة"),
     "latest-resource": t("Latest approved resource", "أحدث مصدر معتمد"),
@@ -107,6 +111,12 @@ function Widgets({ data, layout, t }: { data: Data; layout: Layout; t: Translate
   const firstOfficial = enrollments.find(row => row.kind === "official");
   const labels = titles(t);
   const contents: Record<Widget, ReactNode> = {
+    gpa: <>
+      <GpaMetric summary={data.gpa} t={t} />
+      {!!data.gpa_exclusions.length && <small>{t("Excluded", "مستبعدة")} ·{" "}
+        {data.gpa_exclusions.map(reason => describe(reason, t)).join(" · ")}</small>}
+      <WidgetLink href="/gpa">{t("Review history and scenarios", "راجع السجل والسيناريوهات")}</WidgetLink>
+    </>,
     "current-term": term ? <>
       <div className="split">
         <div className="widget-term-summary">
@@ -184,7 +194,7 @@ function Widgets({ data, layout, t }: { data: Data; layout: Layout; t: Translate
     </>,
   };
   const icons = { "current-term": "book", "course-target": "target",
-    "latest-resource": "bookmark", "saved-notes": "note" } as const;
+    "latest-resource": "bookmark", "saved-notes": "note", gpa: "cap" } as const;
   const visible = layout.order.filter(id => !layout.hidden.includes(id));
   return visible.length ? <div className="dashboard-grid">
     {visible.map(id => <Card key={id} data-widget={id} className="dashboard-widget" aria-labelledby={id + "-title"}>

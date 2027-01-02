@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 from typing import Annotated
 
@@ -62,6 +63,8 @@ def term_view(term: Term, policy: PolicyVersion):
         "revision": term.revision,
         "academic_year": term.academic_year,
         "season": term.season,
+        "starts_on": term.starts_on,
+        "ends_on": term.ends_on,
         "university_id": term.university_id,
         "policy_id": policy.id,
         "version": policy.version,
@@ -111,7 +114,27 @@ def resolve_term(
             and body.personal_rules != Rules.model_validate(policy_for(db, existing).rules)
         ):
             raise HTTPException(409, "locked_term")
+        if body.starts_on and (existing.starts_on, existing.ends_on) != (
+            body.starts_on,
+            body.ends_on,
+        ):
+            raise HTTPException(409, "locked_term")
         return existing
+
+    if (
+        profile
+        and profile.opening_cutoff
+        and (not body.starts_on or body.starts_on <= profile.opening_cutoff)
+    ):
+        raise HTTPException(409, "opening_overlap")
+    if body.starts_on and body.ends_on:
+        for other in db.scalars(select(Term).filter_by(student_id=student_id)):
+            if not other.starts_on or not other.ends_on:
+                continue
+            if (period(body) < period(other) and body.ends_on >= other.starts_on) or (
+                period(body) > period(other) and body.starts_on <= other.ends_on
+            ):
+                raise HTTPException(409, "term_overlap")
 
     policy: PolicyVersion | None
     if body.personal_rules:
@@ -125,7 +148,7 @@ def resolve_term(
             policy = PolicyVersion(
                 owner_id=student_id,
                 version=policy.version + 1 if policy else 1,
-                rules=body.personal_rules.model_dump(mode="json"),
+                rules=body.personal_rules.model_dump(mode="json", exclude_none=True),
             )
             db.add(policy)
             db.flush()
@@ -143,6 +166,8 @@ def resolve_term(
         student_id=student_id,
         academic_year=body.academic_year,
         season=body.season,
+        starts_on=body.starts_on,
+        ends_on=body.ends_on,
         university_id=body.university_id,
         policy_id=policy.id,
     )
@@ -174,6 +199,7 @@ class ProfileView(StudentRecord):
     other_department: str | None
     year: int
     target_gpa: Decimal | None
+    opening_cutoff: date | None
     opening_credits: Decimal
     opening_gpa: Decimal | None
     opening_points: Decimal | None
@@ -192,6 +218,7 @@ class EnrollmentView(StudentRecord):
     policy_id: int
     policy_snapshot: dict
     official_grade: str | None
+    official_status: str | None
 
 
 @router.get("/me/academics")
@@ -233,6 +260,16 @@ def save_profile(db: Db, user: Student, body: ProfileInput) -> AcademicProfile:
             and (not body.opening_credits or body.opening_points > scale * body.opening_credits)
         ):
             raise HTTPException(422, "invalid_opening")
+        if body.opening_cutoff and (
+            not body.opening_credits
+            or not term.starts_on
+            or body.opening_cutoff >= term.starts_on
+            or any(
+                not t.starts_on or t.starts_on <= body.opening_cutoff
+                for t in db.scalars(select(Term).filter_by(student_id=user.id))
+            )
+        ):
+            raise HTTPException(409, "opening_overlap")
         if body.opening_credits and any(
             period(t) < period(term) for t in db.scalars(select(Term).filter_by(student_id=user.id))
         ):
@@ -240,13 +277,19 @@ def save_profile(db: Db, user: Student, body: ProfileInput) -> AcademicProfile:
         profile = AcademicProfile(
             student_id=user.id,
             opening_term_id=term.id,
+            opening_cutoff=body.opening_cutoff,
             opening_gpa=body.opening_gpa,
             opening_points=body.opening_points,
             opening_credits=body.opening_credits,
         )
         db.add(profile)
     else:
-        for key in {"opening_credits", "opening_points", "opening_gpa"} & body.model_fields_set:
+        for key in {
+            "opening_cutoff",
+            "opening_credits",
+            "opening_points",
+            "opening_gpa",
+        } & body.model_fields_set:
             if getattr(profile, key) != getattr(body, key):
                 raise HTTPException(409, "opening_locked")
         profile.revision += 1

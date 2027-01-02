@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import Field, model_validator
 from sqlalchemy import select
 
+from api.academic_history import report
 from api.academic_inputs import Input
 from api.academics import EnrollmentView, Student, policy_for, profile_for, term_for, term_view
 from api.actions import owned_notes
@@ -14,7 +15,7 @@ from api.library import available_row, published_resources, version_view
 from api.marks import components_for, saved_target
 
 router = APIRouter(prefix="/me/dashboard")
-WIDGETS = ("current-term", "course-target", "latest-resource", "saved-notes")
+WIDGETS = ("current-term", "course-target", "latest-resource", "saved-notes", "gpa")
 ContextId = Annotated[int, Query(gt=0, le=2147483647)]
 
 
@@ -119,6 +120,7 @@ def dashboard(
     notes = db.execute(owned_notes(user.id).order_by(Note.id.desc()).limit(3)).all()
     assert user.profile is not None
     return {
+        **report(db, user.id, widget=True),
         "layout": normalize(user.profile.dashboard_layout),
         "term": term_view(term, policy_for(db, term)) if term else None,
         "enrollments": [EnrollmentView.model_validate(row) for row in enrollments],

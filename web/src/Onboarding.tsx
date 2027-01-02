@@ -94,6 +94,23 @@ function PrivateRules({ rules, t }: { rules: Rules; t: Translate }) {
             <option value="half_up">{t("Half up", "النصف لأعلى")}</option>
           </select>
         </Field>
+        {(["failure", "withdrawn", "incomplete"] as const).map((key, i) => (
+          <Field key={key} label={[t("Failed credits", "ساعات الرسوب"), t("Withdrawals", "الانسحاب"),
+            t("Incomplete courses", "المواد غير المكتملة")][i]}>
+            <select name={key} defaultValue={rules.transcript?.[key] ?? ""}>
+              <option value="">{t("Unknown", "غير محدد")}</option>
+              <option value="exclude">{t("Exclude", "استبعاد")}</option>
+              <option value="zero">{t("Count at zero", "احتساب بصفر")}</option>
+            </select>
+          </Field>
+        ))}
+        <Field label={t("Hurdle compensation", "تعويض الحد الأدنى")}>
+          <select name="compensation" defaultValue={rules.transcript?.compensation ?? ""}>
+            <option value="">{t("Unknown", "غير محدد")}</option>
+            <option value="none">{t("Not allowed", "غير مسموح")}</option>
+            <option value="official">{t("Official pass required", "بنجاح رسمي فقط")}</option>
+          </select>
+        </Field>
       </div>
       <p>
         {t(
@@ -183,7 +200,11 @@ export function Onboarding({ data, t, save, busy }: Props) {
     const value = (name: string) => fields.get(name) || null;
     const points = fields.getAll("points");
     const minima = fields.getAll("minimum");
+    const treatment = Object.fromEntries(["failure", "withdrawn", "incomplete", "compensation"]
+      .map(key => [key, value(key)]));
     const personal = {
+      transcript: rules.transcript || Object.values(treatment).some(Boolean)
+        ? { ...rules.transcript, ...treatment } : null,
       scale: value("scale"),
       pass_percent: value("pass_percent"),
       final_min_percent: value("final_min_percent"),
@@ -195,20 +216,30 @@ export function Onboarding({ data, t, save, busy }: Props) {
         minimum: minima[i],
       })),
     };
-    await save("/me", "PATCH", {
-      expected_revision: profile?.revision ?? 0,
+    const term = {
       university_id: university,
+      academic_year: Number(value("academic_year")),
+      season: value("season"),
+      starts_on: value("starts_on"),
+      ends_on: value("ends_on"),
+      personal_rules: university ? null : personal,
+    };
+    if ((e.nativeEvent as SubmitEvent).submitter?.id === "prior-term") {
+      await save("/me/terms", "POST", term);
+      return;
+    }
+    await save("/me", "PATCH", {
+      ...term,
+      expected_revision: profile?.revision ?? 0,
       department_id: university ? Number(value("department")) : null,
       other_department: value("other"),
       year: Number(value("year")),
-      academic_year: Number(value("academic_year")),
-      season: value("season"),
-      personal_rules: university ? null : personal,
       target_gpa: value("target_gpa"),
       ...(!profile && {
         opening_credits: value("opening_credits") ?? "0",
         opening_gpa: value("opening_gpa"),
         opening_points: value("opening_points"),
+        opening_cutoff: value("opening_cutoff"),
       }),
     });
   }
@@ -309,7 +340,8 @@ export function Onboarding({ data, t, save, busy }: Props) {
       {university ? (
         policy ? (
           <p>
-            {t("Demo policy", "لائحة تجريبية")} <bdi dir="ltr">v{policy.version}</bdi> ·{" "}
+            {policy.rules.transcript?.provenance === "demo" ? t("Demo policy", "لائحة تجريبية") :
+              t("Institution policy", "لائحة الجامعة")} <bdi dir="ltr">v{policy.version}</bdi> ·{" "}
             {t("Scale", "السلم")} <bdi dir="ltr">{policy.rules.scale}</bdi> ·{" "}
             {t("Pass", "النجاح")} <bdi dir="ltr">{policy.rules.pass_percent}%</bdi>
           </p>
@@ -319,6 +351,18 @@ export function Onboarding({ data, t, save, busy }: Props) {
       ) : (
         <PrivateRules t={t} rules={rules} />
       )}
+      <details open={!!profile?.opening_cutoff || window.location.hash === "#prior"}>
+        <summary>{t("Term dates and prior terms", "تواريخ الترم وإضافة ترم سابق")}</summary>
+        <p>{t("Enter both dates when using a balance cutoff. To add a prior term, choose its year, season and rules above.",
+          "لو حددت تاريخ للرصيد، اكتب تاريخ البداية والنهاية. لإضافة ترم سابق اختار السنة والترم واللائحة فوق.")}</p>
+        <div className="fields">
+          <Field label={t("Term start", "بداية الترم")}><input type="date" dir="ltr" name="starts_on" /></Field>
+          <Field label={t("Term end", "نهاية الترم")}><input type="date" dir="ltr" name="ends_on" /></Field>
+          <Field label={t("Balance through", "الرصيد حتى تاريخ")}>
+            <input type="date" dir="ltr" name="opening_cutoff" readOnly={!!profile} defaultValue={profile?.opening_cutoff ?? ""} />
+          </Field>
+        </div>
+      </details>
       <fieldset>
         <legend>{t("Opening history", "الرصيد السابق")}</legend>
         <p>
@@ -370,6 +414,9 @@ export function Onboarding({ data, t, save, busy }: Props) {
         >
           {t("Save and choose courses", "احفظ واختار المواد")}
         </Button>
+        {profile && <Button id="prior-term" disabled={busy || (!!university && !policy)}>
+          {t("Add term without changing profile", "أضف الترم من غير تغيير الملف")}
+        </Button>}
         <ActionLink href="/dashboard">{t("Cancel", "إلغاء")}</ActionLink>
       </div>
     </Card>

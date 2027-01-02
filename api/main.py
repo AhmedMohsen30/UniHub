@@ -12,6 +12,7 @@ from sqlalchemy import delete, select, text
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
+from api.academic_history import router as history
 from api.academics import router as academics
 from api.actions import router as actions
 from api.assistant import router as assistant
@@ -156,6 +157,7 @@ def admin_home(user: Owner):
 
 api.include_router(academics)
 api.include_router(marks)
+api.include_router(history)
 api.include_router(library)
 api.include_router(library_admin)
 api.include_router(assistant)

@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+import { transcript } from "./gpa-support";
+
+test("record official grades, preview targets and a retake, then return to unchanged history", async ({ page }) => {
+  await transcript(page);
+  await page.getByLabel("New credits").fill("5");
+  await page.getByText("Preview scenario").click();
+  const preview = page.locator(".gpa-preview");
+  await expect(preview).toContainText("Average needed 3.80");
+  await page.getByLabel("Change an attempt").selectOption({ index: 2 });
+  await page.getByLabel("Scenario", { exact: true }).selectOption("retake");
+  await page.getByLabel("Assumed grade").selectOption("A");
+  await page.getByText("Preview scenario").click();
+  await expect(preview).toContainText("Later result kept");
+  await expect(preview).toContainText("4.00 / 4.00");
+  await page.reload();
+  await expect(preview).toHaveCount(0);
+  const row = page.locator(".gpa-row").filter({ hasText: "CS302" });
+  await expect(row).toContainText("Passed B");
+  await row.getByText("Record or correct result").click();
+  await row.getByLabel("Official grade").selectOption("C");
+  await row.getByText("Save result").click();
+  await expect(row).toContainText("Passed C");
+  await row.getByText("Record or correct result").click();
+  await row.getByText("Revision history").click();
+  await expect(row.locator(".gpa-audit")).toContainText("Passed B");
+  await page.goto("/dashboard");
+  await expect(page.locator('[data-widget="gpa"]')).toContainText("3.20 / 4.00");
+  await page.getByText("Review history and scenarios").click();
+  await expect(page.getByLabel("GPA goal")).toHaveValue("3.7");
+});
+
+test("backfill a prior term while keeping the current profile and latest grade", async ({ page }) => {
+  await transcript(page);
+  await page.getByText("Add a prior term").click();
+  await page.getByRole("combobox", { name: "Term", exact: true }).selectOption("fall");
+  await page.getByLabel("Term start", { exact: true }).fill("2026-09-01");
+  await page.getByLabel("Term end").fill("2026-12-31");
+  await page.getByText("Add term without changing profile").click();
+  await expect(page.getByRole("heading", { name: /Spring 2026/ })).toBeVisible();
+  await page.getByRole("searchbox").fill("CS302");
+  await page.getByRole("button", { name: "Choose another term" }).click();
+  await expect(page.getByLabel("Enrollment term").locator("option:checked")).toHaveText("Fall · 2026");
+  await page.getByRole("button", { name: "Enroll", exact: true }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await page.goto("/gpa");
+  const old = page.locator(".gpa-row").filter({ hasText: "Fall 2026" });
+  await old.getByText("Record or correct result").click();
+  await old.getByLabel("Official status").selectOption("passed");
+  await old.getByLabel("Official grade").selectOption("A");
+  await old.getByText("Save result").click();
+  await expect(old).toContainText("Later result kept");
+  await expect(old).toContainText("2026-09-01");
+  await expect(page.locator(".gpa-current .gpa-metric strong")).toHaveText("3.60");
+});

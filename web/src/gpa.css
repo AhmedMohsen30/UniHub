@@ -1,0 +1,35 @@
+.gpa-metric { display: grid; gap: 10px; min-width: 0; }
+.gpa-metric .badge { justify-self: start; }
+.gpa-metric p:has(strong) { font-size: 21px; font-weight: 800; }
+.gpa-metric p strong { color: var(--ink); font-size: 44px; line-height: 1.25; }
+.gpa-metric .split span { color: var(--muted); }
+.gpa-metric .split bdi { font-weight: 700; }
+[data-widget="gpa"] .widget-icon, .gpa-current .widget-icon { color: var(--accent); }
+[data-widget="gpa"] .gpa-metric p strong { font-size: 29px; color: var(--accent); }
+.gpa-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.gpa-current:only-child { grid-column: 1 / -1; }
+@media (min-width: 1021px) {
+  .gpa-columns:dir(rtl) .gpa-current { order: 1; }
+}
+.gpa-current .widget-icon { inline-size: 40px; block-size: 40px; }
+.gpa-page .academic-card { align-content: start; }
+.gpa-page .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gpa-page .fields > *, .gpa-page form, .gpa-page details { min-width: 0; }
+.gpa-page details > * + *, .academics details .fields { margin-block-start: 14px; }
+.gpa-page .gpa-row { gap: 6px; }
+.gpa-page .gpa-row details { border: none; padding-top: 5px; }
+.gpa-preview { background: var(--soft); border-radius: 14px; padding: 16px; display: grid; gap: 10px; }
+.gpa-preview strong.split bdi { color: var(--accent); font-size: 1.625rem; }
+.gpa-page .gpa-row .split > div { min-width: 0; }
+.gpa-page .gpa-row .badge { flex: none; }
+.gpa-page .gpa-row h3 { font-size: 1.0625rem; }
+.gpa-page .gpa-row .editor { gap: 12px; }
+.gpa-audit { padding-inline-start: 20px; }
+.gpa-audit li { padding-block: 6px; }
+@media (max-width: 1020px) {
+  .gpa-columns { grid-template-columns: minmax(0, 1fr); gap: var(--grid-gap); }
+}
+@media (max-width: 560px) {
+  .gpa-page .fields { grid-template-columns: minmax(0, 1fr); }
+  .gpa-metric p strong { font-size: 36px; }
+}

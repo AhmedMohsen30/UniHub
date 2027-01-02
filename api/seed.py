@@ -50,7 +50,11 @@ def seed_catalog(db: Session) -> None:
     )
     db.execute(
         insert(PolicyVersion)
-        .values(university_id=university, version=1, rules=rules.model_dump(mode="json"))
+        .values(
+            university_id=university,
+            version=1,
+            rules=rules.model_dump(mode="json", exclude_none=True),
+        )
         .on_conflict_do_nothing()
     )
     db.execute(
@@ -58,6 +62,34 @@ def seed_catalog(db: Session) -> None:
         .values(department_id=cs, code="CS301", title="Operating Systems", credits=3, demo_key="os")
         .on_conflict_do_nothing()
     )
+
+    db.execute(
+        insert(Course)
+        .values(department_id=cs, code="CS302", title="Systems Lab", credits=2, demo_key="lab")
+        .on_conflict_do_nothing()
+    )
+    core = db.scalar(select(Course.id).filter_by(demo_key="os"))
+    lab = db.scalar(select(Course.id).filter_by(demo_key="lab"))
+    if core and lab:
+        updated = Rules.model_validate(
+            {
+                **rules.model_dump(),
+                "transcript": {
+                    "provenance": "demo",
+                    "source": "UniHub synthetic curriculum v2",
+                    "failure": "zero",
+                    "withdrawn": "exclude",
+                    "incomplete": "exclude",
+                    "compensation": "none",
+                    "plan": {"limit": "18", "required": [core], "prerequisites": {lab: [core]}},
+                },
+            }
+        )
+        db.execute(
+            insert(PolicyVersion)
+            .values(university_id=university, version=2, rules=updated.model_dump(mode="json"))
+            .on_conflict_do_nothing()
+        )
 
 
 def seed(db: Session, password: str) -> int:
