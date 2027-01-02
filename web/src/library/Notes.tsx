@@ -1,7 +1,7 @@
 import type { Translate } from "../academic";
 import { Icon } from "../Icons";
 import { ActionLink, Button, Card, PageHeading, StatusMessage } from "../ui";
-import { useLibraryData } from "./data";
+import { dashboardPath, useLibraryData } from "./data";
 import { notePath, SourceChip, type Citation, type NotePayload } from "./NoteAction";
 
 type NotesPage = { items: { id: number; title: string }[]; before: number | null };
@@ -44,10 +44,14 @@ export function Notes({ t }: { t: Translate }) {
 
 export function PrivateNote({ t, id }: { t: Translate; id: string }) {
   const { data, error, refresh } = useLibraryData<NoteDetail>("/me/notes/" + id);
+  const source = data?.citations.find(citation => citation.available);
   return <section className="library-stack notes-workspace">
     <div className="library-actions">
       <ActionLink href="/notes" className="library-back"><Icon name="arrow" size={18} />
         {t("My notes", "ملاحظاتي")}</ActionLink>
+      {source && <ActionLink href={dashboardPath({ id: source.resourceId, version: source.version }, source.page)}>
+        {t("Back to dashboard", "ارجع للوحة")}
+      </ActionLink>}
     </div>
     {error || !data ? <LoadStatus t={t} error={error} retry={() => refresh(n => n + 1)} />
       : <Card className="library-stack">

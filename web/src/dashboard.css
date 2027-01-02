@@ -1,0 +1,132 @@
+.student-dashboard { display: grid; gap: var(--grid-gap); }
+.dashboard-bar { min-height: 36px; }
+.dashboard-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 14px;
+}
+.dashboard-date span {
+  color: var(--muted);
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 14px;
+}
+.dashboard-welcome {
+  --welcome-text: #12243c;
+  --welcome-secondary: #305457;
+  color: var(--welcome-text);
+  background: linear-gradient(110deg, #cbf7ed, #e5f8f3);
+  border: 1px solid #bce6da;
+  border-radius: 20px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 222px;
+  padding: 25px 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+[data-theme="dark"] .dashboard-welcome {
+  --welcome-text: var(--ink);
+  --welcome-secondary: #c3e2e4;
+  background: linear-gradient(110deg, #153842, #17313c);
+  border-color: #30535a;
+}
+.dashboard-welcome .campus-art {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 53%;
+  z-index: -1;
+  object-position: right center;
+  mask-image: linear-gradient(270deg, #000 72%, transparent);
+}
+.dashboard-welcome:dir(rtl) .campus-art {
+  object-position: left center;
+  mask-image: linear-gradient(90deg, #000 72%, transparent);
+}
+.dashboard-greeting { width: min(48%, 600px); }
+.dashboard-greeting h1 { font-size: 36px; overflow-wrap: anywhere; }
+.dashboard-greeting p { margin-top: 7px; color: var(--welcome-secondary); font-size: 17px; }
+.dashboard-greeting .button { margin-top: 18px; }
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: var(--grid-gap);
+  align-items: start;
+}
+.dashboard-grid > [data-widget="current-term"]:first-child { grid-column: 1 / -1; }
+.dashboard-widget, .dashboard-editor { display: grid; gap: 12px; min-width: 0; }
+.dashboard-widget h2, .widget-checkbox { display: flex; align-items: center; gap: 10px; }
+.widget-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 13px;
+  background: color-mix(in srgb, currentColor 10%, var(--surface));
+  color: var(--blue);
+}
+[data-widget="course-target"] .widget-icon { color: var(--orange); }
+[data-widget="latest-resource"] .widget-icon { color: var(--accent); }
+[data-widget="saved-notes"] .widget-icon { color: var(--violet); }
+.widget-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  font-size: .9375rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.widget-link:dir(ltr) svg { transform: scaleX(-1); }
+.widget-link:hover { text-decoration: underline; }
+.widget-metric { font-weight: 700; }
+.widget-metric strong { color: var(--accent); font-size: 29px; font-weight: 800; }
+.widget-term-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; }
+.widget-list, .dashboard-editor ol { list-style: none; margin: 0; padding: 0; }
+.widget-list li, .dashboard-editor li { border-top: 1px solid var(--line); padding-block: 10px; }
+.widget-list li:last-child, .dashboard-editor li:last-child { padding-bottom: 0; }
+.widget-list li > span, .widget-list li a, .widget-resource { overflow-wrap: anywhere; }
+.widget-target-score { margin-block: 12px 8px; }
+.widget-resource { display: flex; align-items: center; gap: 16px; }
+.widget-cover {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 7em;
+  padding: 10px;
+  border-radius: 8px;
+  border-inline-start: 4px solid #5ba696;
+  background: #145052;
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 800;
+}
+.dashboard-editor [aria-disabled="true"] { opacity: .55; cursor: default; }
+
+@media (max-width: 760px) {
+  .student-dashboard, .dashboard-grid { gap: 15px; }
+  .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-date { column-gap: 7px; }
+  .dashboard-date span { display: none; }
+  .dashboard-welcome { min-height: 242px; padding: 18px 20px 62px; justify-content: flex-start; }
+  .dashboard-welcome .campus-art, .dashboard-welcome:dir(rtl) .campus-art {
+    top: auto;
+    bottom: 0;
+    height: 68%;
+    width: 100%;
+    object-position: center bottom;
+    mask-image: linear-gradient(0deg, #000 68%, transparent);
+  }
+  [data-theme="dark"] .dashboard-welcome .campus-art { opacity: .7; }
+  .dashboard-greeting { width: 100%; }
+  .dashboard-greeting h1 { font-size: 25px; }
+  .dashboard-greeting p { font-size: 15px; }
+  .dashboard-greeting .button { min-height: 36px; margin-top: 8px; }
+  .dashboard-widget, .dashboard-editor { padding: 16px; }
+  .dashboard-widget h2, .dashboard-editor h2 { font-size: 19px; }
+}

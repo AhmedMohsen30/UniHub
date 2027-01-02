@@ -52,9 +52,9 @@ async function checkShell(page: Page, { lang, theme }: Appearance) {
   await expect(page.locator("body")).toHaveCSS("font-size", lang === "ar" ? "16px" : "15px");
   await expect(page.locator("body")).toHaveCSS("font-family", /Manrope, "IBM Plex Sans Arabic", Arial/);
   const heading = main.getByRole("heading", { level: 1 });
-  const landing = new URL(page.url()).pathname === "/";
+  const heroHeading = ["/", "/dashboard"].includes(new URL(page.url()).pathname);
   await expect(heading).toHaveCSS("font-weight", "700");
-  await expect(heading).toHaveCSS("font-size", landing ? (mobile ? "25px" : "36px") : (mobile ? "26px" : "32px"));
+  await expect(heading).toHaveCSS("font-size", heroHeading ? (mobile ? "25px" : "36px") : (mobile ? "26px" : "32px"));
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready;
     const samples = await Promise.all([
@@ -113,7 +113,7 @@ async function captureAppearances(page: Page, info: TestInfo, name: string) {
 }
 
 const presentRequests = new Set([
-  "GET /me", "POST /register", "POST /sessions", "DELETE /sessions", "GET /dashboard", "GET /admin",
+  "GET /me", "POST /register", "POST /sessions", "DELETE /sessions", "GET /dashboard", "GET /admin", "GET /me/dashboard",
   "GET /catalog", "GET /courses", "GET /me/academics", "PATCH /me", "GET /me/terms", "GET /me/enrollments", "POST /me/enrollments",
 ]);
 
@@ -198,7 +198,7 @@ for (const target of ["01-dashboard", "11-mobile-dashboard"] as const) {
       await page.getByLabel("Password").fill("disposable-visual-test");
       await page.getByRole("button", { name: "Create student account" }).click();
       await expect(page.getByRole("link", { name: "Set up profile" })).toBeVisible({ timeout: 25_000 });
-      await expect(page.locator("bdi")).toHaveText(displayName);
+      await expect(page.locator(".dashboard-greeting bdi")).toHaveText(displayName);
       await captureAppearances(page, info, "student-empty");
       await page.getByRole("link", { name: "Set up profile" }).click();
       const university = page.getByLabel("University", { exact: true });
@@ -313,10 +313,10 @@ test.describe("T11 at 360 × 740", () => {
     await page.getByLabel("Email").fill("salma@unihub.example");
     await page.getByLabel("Password").fill(process.env.UNIHUB_SEED_PASSWORD!);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Student dashboard" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Welcome,/ })).toBeVisible();
     await applyAppearance(page, appearances[2]);
     await page.reload();
-    await expect(page.getByRole("heading", { name: "لوحة الطالب" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^أهلًا،/ })).toBeVisible();
     await checkShell(page, appearances[2]);
     const opener = page.getByRole("button", { name: "افتح قائمة التنقل" });
     await opener.focus();

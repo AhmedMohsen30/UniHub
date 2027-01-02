@@ -79,8 +79,10 @@ function Rail({ t, direction, user, path, busy, onLogout, folded, onFold, compac
       <nav id="workspace-nav" aria-label={t("Workspace", "مساحة العمل")}>
         <p className="rail-caption rail-label" aria-hidden="true">{t("Workspace", "مساحتي")}</p>
         <NavigationItem href={href} current={path === href} label={label} icon={admin ? "book" : user ? "dashboard" : "home"} />
-        {path === "/grades" && user && !admin && (
-          <NavigationItem href="#main" current label={t("Courses and grades", "المواد والدرجات")} icon="cap" />
+        {user && !admin && (
+          <NavigationItem href={path === "/grades" ? "#main" : "/academics"}
+            current={["/academics", "/grades", "/onboarding"].includes(path)}
+            label={t("Courses and grades", "المواد والدرجات")} icon="cap" />
         )}
         {user && (admin
           ? <NavigationItem href="/admin/resources" current={path.startsWith("/admin/resources")}
@@ -176,7 +178,8 @@ export function WorkspaceShell(props: ShellProps) {
           </button>
         } />
         <main id="main" tabIndex={-1} dir={direction}>
-          {compact && user && <p className="mobile-account"><bdi>{user.display_name}</bdi></p>}
+          {compact && user && props.path !== "/dashboard" &&
+            <p className="mobile-account"><bdi>{user.display_name}</bdi></p>}
           {children}
         </main>
       </div>

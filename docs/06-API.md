@@ -7,11 +7,12 @@ Use the project's current routing convention when present. Examples assume JSON 
 | Method and path | Input | Result |
 |---|---|---|
 | POST /sessions, GET /me | Local account, then current session | Role and own profile |
-| PATCH /me, PUT /me/dashboard | Allowed profile fields or ordered visible widgets | Updated profile or persisted layout |
+| PATCH /me, GET /me/dashboard, PUT /me/dashboard | Allowed profile fields or revision-checked widget preferences | Profile, private dashboard data or saved layout |
 | GET /courses, POST /admin/courses | Filter or admin course definition | Catalog including courses with zero resources |
 | POST /me/terms, POST /me/enrollments | Year and season, then term, course, kind, credits and policy | New term or attempt |
 | PUT /me/enrollments/{id}/marks | Expected revision and complete component distribution | Validated revision, all or nothing |
 | POST /me/enrollments/{id}/target | Target kind, value if needed, revision | Deterministic preview without writing marks |
+| PUT, DELETE /me/enrollments/{id}/target | Explicit choice or clear, with the enrollment revision | Marks sheet with the updated saved course target |
 | GET /me/gpa, POST /me/gpa/scenarios | Selected history or hypothetical attempts | Counted credits, points, GPA and reasons |
 | POST /admin/resources | Course, source metadata and file or URL | Draft with processing job ID |
 | GET /admin/jobs/{id}, POST /admin/resources/{id}/publish | Job or reviewed draft version | Status or published version |
@@ -224,6 +225,34 @@ evidence give 409 with a specific `detail` code. Preview validity lasts 15 minut
   any target/source locks, apply the write and store its unique proposal-to-result
   binding within the same transaction. Then it can replay the original result
   through the same owner, revision and state checks. P05 enables note saving only.
+
+## P07 implemented contracts
+
+| Method and path | Contract |
+|---|---|
+| `GET /me/dashboard` | Student's layout, current term and enrollments, saved targets for official attempts in the term with any `blocked_components` names, and up to three newest private notes. `resource` is the most recently published approved version for a course in the term, ordered by publication time then version row ID. Drafts, revoked versions and archived courses are excluded from this selection. |
+| `GET /me/dashboard?resource_id=…&version=…&page=…` | Also returns `resume` for an accessible indexed page of the exact published or superseded version. Missing or revoked context leaves `resume` null. Reader and note return links carry these identifiers. |
+| `PUT /me/dashboard` | Send `expected_revision` (0 initially), `order` and `hidden`. Both arrays contain unique known widget IDs. Success increments the layout revision and returns `revision, order, hidden, defaults`. Stale updates return 409 and invalid IDs return 422. Restore defaults by submitting `defaults` as the order and an empty hidden list. |
+| `GET /me/enrollments/{id}/marks` | Adds nullable `saved_target`. A stored target returns `{choice, result}`, where `choice` contains `kind` and the optional `value`, and `result` uses current marks and the attempt's policy snapshot. |
+| `POST /me/enrollments/{id}/target` | Remains read-only. Send `{kind, value?, revision}` for a percentage, band, or Just Pass. The result includes `targetMet` for a completed distribution. |
+| `PUT /me/enrollments/{id}/target` | Same body as preview. Saves a choice explicitly and returns the updated marks sheet. Impossible targets and targets with missing inputs can be saved. The target and marks share a revision. Save increments it and stale writes return 409. Foreign attempts return 404 and self-study returns 422. |
+| `DELETE /me/enrollments/{id}/target` | Send `{expected_revision}` to clear. Returns the marks sheet with a null target. Increments the revision when a choice is removed. |
+
+Targets are independent across retakes. Course-target writes leave components, the recorded official grade and the academic profile's cumulative GPA goal intact. The result reports empty, missing, exempt, unsupported, attainable, impossible or complete states through the P02 service.
+
+### Widget preferences
+
+The stable default IDs are `current-term`, `course-target`, `latest-resource` and `saved-notes`. The server stores the order across both visible and hidden IDs and keeps visibility separately. Reads discard retired IDs, preserve the relative order and hidden choices of surviving IDs, and append newly registered IDs in default order. A newly available widget starts visible. Persisted layouts from earlier versions can be read without a backfill.
+
+| Phase | Reserved ID | Data required before registration |
+|---|---|---|
+| P08 | `gpa` | Verified cumulative GPA and its official policy inputs |
+| P09 | `practice` | Student's practice summary and a working destination |
+| P10 | `alerts` | Real student course alerts |
+| P11 | `tasks`, `upcoming-dates` | Real planner task and date services |
+| P14 | `streaks` | Verified activity and streak service |
+
+Register each ID only when its server payload and bilingual widget are available. Add it to the server registry, frontend renderer and compatibility tests in that phase. Reserved IDs are omitted from P07 payloads and controls. Once a widget is released, keep its ID in the registry during a temporary service outage so a hidden choice and saved position survive recovery.
 
 ## Later route groups
 

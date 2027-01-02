@@ -30,6 +30,15 @@ resource_rows = (
 )
 
 
+def published_resources():
+    return resource_rows.where(
+        ResourceVersion.status == "published",
+        ResourceVersion.approved_at.is_not(None),
+        ResourceVersion.published_at.is_not(None),
+        ~Course.archived,
+    )
+
+
 def version_ref(resource_id: int, version: int):
     return (ResourceVersion.resource_id == resource_id, ResourceVersion.version == version)
 
@@ -120,12 +129,7 @@ def search(
     language: Language | None = None,
     offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
 ):
-    query = resource_rows.where(
-        ResourceVersion.status == "published",
-        ResourceVersion.approved_at.is_not(None),
-        ResourceVersion.published_at.is_not(None),
-        ~Course.archived,
-    )
+    query = published_resources()
     for column, value in (
         (Resource.course_id, course_id),
         (ResourceVersion.level, level),

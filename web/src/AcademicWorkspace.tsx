@@ -417,7 +417,7 @@ export function AcademicWorkspace({
     try {
       await json(url, method, body);
       if (onboarding) {
-        window.location.replace("/dashboard");
+        window.location.replace("/academics");
         return true;
       }
       setData(await loadAcademics(admin));

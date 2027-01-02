@@ -38,6 +38,8 @@ export const bookmarkPath = (source: Pick<Source, "id" | "version">, page: numbe
   "/me/library/bookmarks" + revisionPath(source).slice("/resources".length) + "/pages/" + page;
 export const readerPath = (source: Pick<Source, "id" | "version">, page: number) =>
   "/library" + revisionPath(source).slice("/resources".length) + "/pages/" + page;
+export const dashboardPath = (source: Pick<Source, "id" | "version">, page: number) =>
+  "/dashboard?resource_id=" + source.id + "&version=" + source.version + "&page=" + page;
 export const url = (path: string) => "/api/v1" + path;
 
 export function options(t: Translate) {

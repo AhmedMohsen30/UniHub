@@ -117,6 +117,91 @@ def enrolled(client, db):
     return create
 
 
+def test_saved_target_revision_retakes_outcomes_and_privacy(client, db, enrolled):
+    url = enrolled()
+    marks, target = url + "/marks", url + "/target"
+    dept = client.get(API + "/catalog").json()[0]
+    profile = client.patch(API + "/me", json={
+        "expected_revision": 0, "academic_year": 2040, "season": "spring",
+        "year": 3, "department_id": dept["id"], "university_id": dept["university_id"],
+        "target_gpa": "3.5",
+    })
+    assert profile.status_code == 200, profile.text
+    before_profile = profile.json()
+    assert Decimal(before_profile["target_gpa"]) == Decimal("3.5")
+    row = db.get(Enrollment, int(url.split("/")[-1]))
+    row.official_grade = "B"
+    db.commit()
+    before = client.put(marks, json=SHEET).json()
+    for choice in [REQUEST, {**REQUEST, "value": "95"}, {"kind": "just_pass", "revision": 2}]:
+        assert client.post(target, json=choice).status_code == 200
+    assert client.get(marks).json() == before
+    assert before["saved_target"] is None
+    dashboard = API + "/me/dashboard"
+    assert client.get(dashboard).json()["targets"] == []
+
+    assert client.put(target, json={**REQUEST, "kind": "band", "value": "unknown"}).status_code == 422
+    added = client.put(target, json=REQUEST).json()
+    assert added["saved_target"]["choice"] == {"kind": "percent", "value": "85"}
+    assert added["saved_target"]["result"]["requiredFinal"] == "55"
+    assert added["components"] == before["components"]
+    assert added["enrollment"]["official_grade"] == before["enrollment"]["official_grade"] == "B"
+    assert client.get(API + "/me/academics").json() == before_profile
+    assert client.put(target, json=REQUEST).status_code == 409
+    assert client.request("DELETE", target, json={"expected_revision": 2}).status_code == 409
+    assert client.put(marks, json={**SHEET, "expected_revision": 2}).status_code == 409
+
+    client.delete(API + "/sessions")
+    login(client, 0)
+    assert client.get(marks).json() == added
+    earned = {**WORK, "earned": "27"}
+    updated = client.put(
+        marks, json={**SHEET, "expected_revision": 3, "components": [earned, FINAL]}
+    ).json()
+    assert updated["saved_target"]["result"]["requiredFinal"] == "58"
+    pending = client.put(marks, json={
+        **SHEET, "expected_revision": 4,
+        "components": [{**WORK, "earned": None, "state": "pending"}, FINAL],
+    }).json()
+    assert pending["saved_target"]["result"]["status"] == "pending"
+    assert pending["saved_target"]["result"]["missing"] == [pending["components"][0]["id"]]
+    assert client.get(dashboard).json()["targets"] == [{
+        "enrollment_id": row.id, **pending["saved_target"], "blocked_components": ["Lab"],
+    }]
+    completed = client.put(marks, json={
+        **SHEET, "expected_revision": 5,
+        "components": [earned, {**FINAL, "earned": "55", "state": "graded"}],
+    }).json()
+    result = completed["saved_target"]["result"]
+    assert result["status"] == "complete" and result["actualPoints"] == "82"
+    assert result["passed"] and not result["targetMet"]
+
+    retake = enrolled(year=2041)
+    assert client.get(retake + "/marks").json()["saved_target"] is None
+    next_target = client.put(retake + "/target", json={
+        "kind": "band", "value": "A", "revision": 1,
+    }).json()
+    assert next_target["saved_target"]["choice"] == {"kind": "band", "value": "A"}
+    assert next_target["saved_target"]["result"]["status"] == "empty"
+    assert client.get(marks).json()["saved_target"]["choice"] == added["saved_target"]["choice"]
+    self_study = enrolled(year=2042, kind="self_study")
+    assert client.put(self_study + "/target", json={**REQUEST, "revision": 1}).status_code == 422
+
+    login(client, 1)
+    assert client.put(target, json={**REQUEST, "revision": 6}).status_code == 404
+    assert client.request("DELETE", target, json={"expected_revision": 6}).status_code == 404
+    assert client.get(marks).status_code == 404
+    login(client, 0)
+    changed = client.put(target, json={"kind": "just_pass", "revision": 6}).json()
+    assert changed["saved_target"]["choice"] == {"kind": "just_pass"}
+    assert changed["saved_target"]["result"]["targetMet"] is True
+    cleared = client.request("DELETE", target, json={"expected_revision": 7}).json()
+    assert cleared["revision"] == 8 and cleared["saved_target"] is None
+    assert cleared["components"] == completed["components"]
+    assert client.get(retake + "/marks").json() == next_target
+    assert client.get(API + "/me/academics").json() == before_profile
+
+
 def test_preview_and_permissions(client, db, enrolled):
     url = enrolled()
     marks, preview = url + "/marks", url + "/target"

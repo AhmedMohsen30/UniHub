@@ -101,12 +101,19 @@ def final_score(
     components: list[SavedComponent], snapshot: dict, target: Target | None = None
 ) -> dict:
     """Use only validated components and the enrollment policy, never a live catalog."""
-    if not components:
-        return {"status": "empty"}
     try:
         rules = Rules.model_validate(snapshot.get("rules"))
     except ValidationError:
         return {"status": "unsupported"}
+
+    bands = [b.label for b in rules.bands if b.minimum >= rules.pass_percent]
+    band = None
+    if isinstance(target, GradeBand):
+        band = next((b for b in rules.bands if b.label == target.value), None)
+        if band is None:
+            raise ValueError("unknown_band")
+    if not components:
+        return {"status": "empty", "bands": bands}
 
     finals = [c for c in components if c.is_final]
     if len(finals) != 1:
@@ -134,7 +141,7 @@ def final_score(
         "step": number(final.step),
         "rounding": rules.rounding,
         "policyVersion": snapshot["version"],
-        "bands": [b.label for b in rules.bands if b.minimum >= rules.pass_percent],
+        "bands": bands,
         "missing": missing,
         "exempt": exempt,
         "hurdles": hurdles,
@@ -144,10 +151,7 @@ def final_score(
         percent = rules.pass_percent
         if isinstance(target, Percentage):
             percent = target.value
-        elif isinstance(target, GradeBand):
-            band = next((b for b in rules.bands if b.label == target.value), None)
-            if not band:
-                raise ValueError("unknown_band")
+        elif band is not None:
             percent = band.minimum
         threshold = max(passing, total * percent / 100)
         result["targetPoints"] = number(threshold)
@@ -161,6 +165,8 @@ def final_score(
         points = graded_points(earned + final.earned, rules)
         actual = next(b for b in reversed(rules.bands) if points >= total * b.minimum / 100)
         eligible = not hurdles and final.earned >= minimum
+        if target is not None:
+            result["targetMet"] = eligible and points >= threshold
         return dict(
             result,
             status="complete",

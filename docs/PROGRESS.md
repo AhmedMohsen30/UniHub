@@ -277,3 +277,58 @@ Next unverified step:
 **P07 demo and P12 handoff.** Run the smoke training command above and then `uv run --locked python -m api.intent predict --smoke "احسبلي ال GPA و plan my study sessions"`. Observed both `grade` and `plan`. The new request “Explain binary search” returned `explain` and “Could you help with that one?” requested clarification. The `unihub.intent.v1` contract returns suggestions only, with `can_write=false` for every status. P12 must supply ambiguous course context and retain ownership and confirmation checks. No routing, service integration, private data collection or UI changes. Reviewed design system and 03/12 PNGs, HTML and CSS as future context. Visual checks and web build are inapplicable to this model-only change.
 
 **Open evidence.** Who will supply independently written requests and review permission and family assignments? Collect Arabic, Egyptian, English, Franco and mixed requests including compound, ambiguous and unsupported cases. Twenty families per initial intent is a collection target only. Use `uv run --locked python -m api.intent audit` as reviewed data arrives, train without `--smoke`, inspect validation errors and evaluate the frozen split. D07 and empirical T15 evidence remain incomplete.
+
+## P07 — Personal dashboard and first discussion rehearsal (2027-01-02)
+
+**Milestone 1 · D08 · main.** Started from clean `5f255f6` after `git switch main` and `git pull --ff-only origin main`. Verified the P1.5 components, P02 calculation and P05 confirmation path. Inspected 01, 11 and 02 and their local HTML and CSS.
+
+**Delivered.** The dashboard shows the current term, saved course targets, the newest approved publication for a course in the term and up to three private notes. Visibility, keyboard reorder and restore defaults persist per student after saving. The course catalog and term history live at `/academics`. Reader and note return links carry the exact resource, version and page. The dashboard validates that locator before offering Resume reading. The latest publication and the explicit resume locator can refer to different versions. [Dashboard](../web/src/Dashboard.tsx) · [API](../api/dashboard.py)
+
+Migration `0007_dashboard` adds private preferences and the nullable enrollment target. `POST …/target` previews read-only. Explicit save, change and clear use the enrollment revision. The sheet and dashboard recompute from the current components and the attempt policy. They cover missing inputs, mandatory minima, impossibility and completed target attainment. Tests verify separate retakes, stale writes, foreign attempts, self-study denial and an unchanged official grade and GPA goal. The widget registry drops retired IDs on read and appends newly available IDs while preserving relative order and hidden choices. GPA, practice, alerts, tasks, upcoming dates and streaks have reserved IDs for P08, P09, P10, P11 and P14. [Marks tests](../api/tests/test_marks.py) · [Endpoint and widget contracts](06-API.md#p07-implemented-contracts)
+
+| Local check | Observed result |
+|---|---|
+| `scripts/database.ps1 -Mode test`, `UNIHUB_MODE=test`, `uv run --locked alembic upgrade head`, `alembic current`, `alembic check` via uv | Isolated PostgreSQL test cluster reached `0007_dashboard (head)`. No migration drift. Two `uv run --locked python -m api.seed` runs created 0 then 0 accounts on the seeded cluster. |
+| `uv run --locked ruff check api`, `uv run --locked mypy`, `uv run --locked pytest -q` | Passed. Mypy checked 41 source files. Pytest passed **55/55** against PostgreSQL with the existing Starlette/httpx deprecation warning. |
+| `npm.cmd --prefix web run lint`, `npm.cmd --prefix web run typecheck`, `npm.cmd --prefix web run build` | Passed with locked Node/Vite tooling. |
+| `npm.cmd --prefix web test -- --output=test-results/p07-functional` | **8/8** passed on the real API and Vite. Covered hide, keyboard reorder, refresh, account isolation, show and restore defaults. The library regression captured labeled search excerpts with generation unavailable. |
+| `npm.cmd --prefix web test -- --config=playwright.design.config.ts` with `UNIHUB_MODE=test` and `UNIHUB_DESIGN_APP=1` | **26/26** passed on the live app, including P07, prior P02/P05 and T11. The additional live fallback pair uses API 8003 and Vite 5176 with the same test database and files as 8001/5174. |
+| Same design command with `UNIHUB_DESIGN_APP` removed and the test cluster stopped with `scripts/database.ps1 -Mode test -Stop` | **12/12** original offline artwork checks passed with zero pixel tolerance. |
+
+**Live visual comparison.** Chromium Headless Shell 161.0.8219.4 on Windows 11 Pro 22621. The P07 live tests saved 31 direct PNG captures under ignored `web/test-results/design-app/dashboard.visual.ts-P07-*/`. The dashboard and its editor were captured in both languages and themes at 1480 × 960 @1.5, 412 × 908 @3 and 360 × 740 @1. The live suite also captured grades, saved notes with a resume link, and the narrow drawer. [Playwright checks](../web/tests/design/dashboard.visual.ts)
+
+| Reference | Exact and partial coverage |
+|---|---|
+| 01 · Desktop dashboard | The desktop logo crop at (23, 30), 222 × 70 device px, had **0/15,540** differing RGB pixels. The 224 px left rail, 72 px header, 222 px greeting, 20 px grid gap and 1.32fr/1fr tracks match the layout specification. The original campus asset is byte-identical. The sampled art crop at (400, 249), 800 × 301 px, had **203,504/240,800** differing RGB pixels in the live render. Greeting copy and available navigation differ, and the current-term card and saved notes occupy the slots available in P07. |
+| 11 · Mobile dashboard | The live header is 69 px, the greeting is 242 px with a lower campus crop, and the grid uses one column with 15 px gaps and 16 px card padding. The hero starts 7 CSS px lower in the Arabic light fixture because the date row has a 36 px customize button. The mobile brand crop at (145, 44), 365 × 120 px, had **4,696/43,800** differing RGB pixels. Language and theme controls, the four working widgets and the absence of later modules change the screen content. |
+| 02 · Grades | Arabic light desktop preview score and formula at (439, 726), 775 × 287 px, had **0/222,425** differing RGB pixels. The coursework total on the saved-target state at (1342, 1046), 775 × 98 px, had **0/75,950** differences. The cards remain 578 CSS px each with a 24 px gutter. The explicit save and clear actions, course links and real policy copy differ from the artwork. |
+
+Live comparisons are partial. During review the narrow dashboard lost the redundant name above the greeting, the campus fade was aligned with 11, and the dashboard reused the grades progress track. The offline results cover only the original static references.
+
+**Rehearsal and T12.** Ran the P07 Playwright rehearsal twice with freshly registered students, a new course and a newly reviewed and published synthetic PDF for each run. Each measured run started fresh API and Vite processes on the disposable test cluster. Hardware available was a Dell Precision 3520, Intel i7-7820HQ, 15.86 GiB RAM and Quadro M620 with 2 GiB VRAM. The setup used CPU-only `extractive` with readiness true, and `unavailable` with readiness false. See the [five-minute walkthrough](../README.md#بروفة-المناقشة-الأولى-p07) and [synthetic cases](../examples/demo.json).
+
+| Observed measurement | Run 1 | Run 2 |
+|---|---:|---:|
+| Dashboard reload through 55, impossible, 24 | 601 ms | 681 ms |
+| Supported question Send through visible answer | 82 ms | 91 ms |
+| Unsupported question Send through visible abstention | 76 ms | 67 ms |
+| Dashboard reload through note confirmation | 1,943 ms | 1,872 ms |
+| Dashboard reload through note return and admin publication view | 3,748 ms | 3,893 ms |
+| Fallback question Send through visible search-only response | 93 ms | 97 ms |
+| Extractive / unavailable API process peak working set | 178.42 / 147.12 MiB | 178.66 / 147.64 MiB |
+| Extractive / unavailable Vite process peak working set | 122.09 / 107.98 MiB | 121.27 / 108.52 MiB |
+
+These are automated browser wall times and Windows per-process peak working-set readings sampled during the runs. They exclude setup and presenter narration, and the memory readings exclude Chromium, PostgreSQL and GPU allocations. Both runs checked the cycle quote and link to version 1 physical page 2, abstention without citations for CPU time quantum, exactly one confirmed note in a new session, and denial of the note and marks to a second account. The unavailable API served the saved 55/60 target, course-scoped indexed search, rendered page 2 and the original note. The answer showed labeled search excerpts and Arabic dark dashboard labels fit at 360 × 740. Changing coursework to 27/40 recomputed the saved target to 58/60.
+
+| First discussion | Evidence and gaps |
+|---|---|
+| D01 · Local entry | Student and admin role homes, independent preferences and repeatable seed verified. |
+| D02 · Catalog and enrollment | Empty catalog publication, Other with a summer term and personal rules, official enrollment and admin-only catalog changes covered by browser and API regressions. |
+| D03 · Grades | Synthetic 55/60, 65/60 impossible and 24/60 verified with Decimal calculations and enrollment ownership. |
+| D04 · Library | Draft hidden, approved PDF publication, versioned page access and extraction retry verified with synthetic files. Real university material remains pending. |
+| D05 · Assistant | Supported page 2 citation, unsupported abstention, shared conversation and T12 search-only fallback verified. Ollama was unavailable on the local port and no live model benchmark was run. |
+| D06 · Confirmation and notes | Cancel, replay-safe confirmation and independent-session access checks passed, including exact version/page return and withdrawn-source behavior. |
+| D07 · Intent pilot | **Separate CLI smoke pilot.** Reproduced `unihub.intent.v1-smoke-d1dbc1730170` with synthetic 30/11/11 splits. Held-out s42 gave `explain` versus baseline `grade`, and the uncertain example gave `clarify`. Normal inference returned `unavailable`. Reviewed evaluation remains blocked by missing `.local/intent/reviewed.csv`. [Pilot report](P06-INTENT.md) |
+| D08 · Resume work | Reorder, hide, reload, restore, reopen a private note and return to the source passed. Layout and private data stayed isolated. Reference coverage is partial for the reasons above. |
+
+**Open evidence.** Confirm the intended presentation device and run a real model readiness and citation benchmark there when available. D07 requires independent, permission-reviewed labels. Real university coverage requires approved material. The five-minute schedule is a presenter runbook. The two measured runs are automated local rehearsals.

@@ -15,7 +15,7 @@ test("student and admin reach distinct homes and sign out", async ({
   page,
 }) => {
   for (const [email, home, heading] of [
-    ["salma@unihub.example", "/dashboard", "Student dashboard"],
+    ["salma@unihub.example", "/dashboard", "Welcome, سلمى Hassan"],
     ["admin@unihub.example", "/admin", "Administration"],
   ]) {
     await login(page, email);
@@ -42,13 +42,13 @@ test("keyboard navigation and independent preferences on a narrow screen", async
   await expect(page.locator("main")).toBeFocused();
   await login(page, "salma@unihub.example");
   const rail = page.locator("aside");
-  await expect(page.locator("bdi")).toHaveText("سلمى Hassan");
+  await expect(page.locator(".dashboard-greeting bdi")).toHaveText("سلمى Hassan");
   const before = await rail.boundingBox();
   await page.getByRole("button", { name: "Dark theme" }).click();
   await page.getByRole("button", { name: "العربية" }).click();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "لوحة الطالب" }),
+    page.getByRole("heading", { name: "أهلًا، سلمى Hassan" }),
   ).toBeVisible();
   await expect(page.locator("main")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -68,14 +68,14 @@ test("keyboard navigation and independent preferences on a narrow screen", async
   await page.getByRole("button", { name: "English" }).click();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Student dashboard" }),
+    page.getByRole("heading", { name: "Welcome, سلمى Hassan" }),
   ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Open navigation" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/sign-in$/);
   await login(page, "omar@unihub.example");
-  await expect(page.locator("bdi")).toHaveText("Omar Ali");
+  await expect(page.locator(".dashboard-greeting bdi")).toHaveText("Omar Ali");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 

@@ -63,6 +63,7 @@ class StudentProfile(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
     locale: Mapped[str] = mapped_column(default="en")
     timezone: Mapped[str] = mapped_column(default="UTC")
+    dashboard_layout: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
 
 
 class LoginSession(Base):
@@ -178,6 +179,7 @@ class Enrollment(Record, Base):
     policy_id: Mapped[int] = mapped_column(ForeignKey("policy_versions.id"))
     policy_snapshot: Mapped[dict] = mapped_column(JSONB)
     official_grade: Mapped[str | None]
+    course_target: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     __table_args__ = (
         ForeignKeyConstraint(["student_id", "term_id"], ["terms.student_id", "terms.id"]),
         UniqueConstraint("student_id", "term_id", "course_id"),

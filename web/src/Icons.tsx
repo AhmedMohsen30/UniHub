@@ -37,6 +37,9 @@ const shapes = {
   text: <path d="M4 5h16M4 10h16M4 15h16M4 20h10" />,
   library: <><rect x="3" y="3" width="6" height="18" rx="1" /><path d="M9 3h5v18H9m5-17 4-1 4 17-4 1z" /></>,
   clock: <><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></>,
+  target: <><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18m-13 4h.01m4 0h.01m4 0h.01M8 17h.01m4 0h.01m4 0h.01" /></>,
+  settings: <path d="M21 4h-7m-4 0H3m18 8h-3m-4 0H3m18 8H11m-4 0H3M14 2v4m4 4v4m-7 4v4" />,
 } satisfies Record<string, ReactNode>;
 
 export function Icon({ name, size = 20 }: { name: keyof typeof shapes; size?: number }) {

@@ -31,7 +31,8 @@ function Marks({ sheet, t, edit }: GradeProps & { edit: () => void }) {
                 ? <bdi dir="ltr">{c.earned} / {c.maximum}</bdi>
                 : <Badge muted>{c.state === "exempt" ? t("Exempt", "إعفاء") : t("Pending", "لسه مفيش درجة")}</Badge>}
             </div>
-            <progress dir="ltr" aria-label={c.name} value={c.earned ?? "0"} max={c.maximum} aria-hidden="true" />
+            <progress className="progress-track" dir="ltr" aria-label={c.name} value={c.earned ?? "0"}
+              max={c.maximum} aria-hidden="true" />
           </div>
         ))}
       </div>
@@ -83,10 +84,11 @@ export function Grades({ t }: { t: Translate }) {
       <div className="grade-section">
         <a href="/dashboard">{t("Dashboard", "لوحة الطالب")}</a>
         <strong>{t("Marks and target", "الدرجات والهدف")}</strong>
+        <a href={"/library?course_id=" + course.course_id}>{t("Course resources", "مصادر المادة")}</a>
       </div>
       {focus === null ? <div className="grade-grid">
         <Marks sheet={sheet} t={t} edit={() => edit(0)} />
-        <FinalCalculator sheet={sheet} t={t} edit={edit} />
+        <FinalCalculator key={sheet.revision} sheet={sheet} t={t} edit={edit} onSaved={setSheet} />
       </div> : <MarkEditor t={t} sheet={sheet} focus={focus} close={saved => {
         if (saved) setSheet(saved);
         edit(null);

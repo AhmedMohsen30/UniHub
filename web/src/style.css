@@ -371,6 +371,19 @@ main > .status-error { margin-bottom: var(--stack-gap); }
 .eyebrow { color: var(--accent); font-size: .875rem; font-weight: 700; }
 .landing-art { position: relative; min-height: 360px; min-width: 0; }
 .campus-art { display: block; width: 100%; height: 100%; object-fit: cover; }
+.progress-track {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border: none;
+  border-radius: 8px;
+  background: var(--line);
+}
+.progress-track::-webkit-progress-bar { background: var(--line); }
+.progress-track::-webkit-progress-value { background: var(--mark, var(--accent)); border-radius: 8px; }
+.progress-track::-moz-progress-bar { background: var(--mark, var(--accent)); border-radius: 8px; }
 .landing-art .campus-art {
   position: absolute;
   inset: 0;

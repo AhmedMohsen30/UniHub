@@ -16,6 +16,7 @@ from api.academics import router as academics
 from api.actions import router as actions
 from api.assistant import router as assistant
 from api.auth import COOKIE, TTL, Db, Owner, Token, database, digest, engine
+from api.dashboard import router as dashboard
 from api.db import LoginSession, StudentProfile, User
 from api.library import router as library
 from api.library_admin import router as library_admin
@@ -159,4 +160,5 @@ api.include_router(library)
 api.include_router(library_admin)
 api.include_router(assistant)
 api.include_router(actions)
+api.include_router(dashboard)
 app.include_router(api)

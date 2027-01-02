@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { explain, json, type Translate } from "./academic";
-import { marksPath, type GradeProps, type Preview } from "./marks";
+import { marksPath, targetLabel, targetStatus, type GradeProps, type Preview, type Sheet,
+  type TargetChoice, type TargetResult } from "./marks";
 import { Badge, Button, Card, Field, StatusMessage } from "./ui";
 import { Icon } from "./Icons";
 
@@ -30,23 +31,47 @@ function Answer({ result, t }: { result: Preview; t: Translate }) {
   );
 }
 
-export function FinalCalculator({ sheet, t, edit }: GradeProps & { edit: (id: number) => void }) {
+function TargetAnswer({ result, t }: { result: TargetResult; t: GradeProps["t"] }) {
+  return "requiredFinal" in result ? <Answer result={result} t={t} />
+    : <StatusMessage>{targetStatus(result, t)}</StatusMessage>;
+}
+
+export function FinalCalculator({ sheet, t, edit, onSaved }: GradeProps & {
+  edit: (id: number) => void; onSaved: (sheet: Sheet) => void;
+}) {
   const [choice, setChoice] = useState("");
   const [option, setOption] = useState("");
-  const [result, setResult] = useState<Preview>();
+  const [previewed, setPreviewed] = useState<{ target: TargetChoice; result: TargetResult }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const { enrollment, summary } = sheet;
+  const { enrollment, summary, saved_target: saved } = sheet;
+  const [changing, setChanging] = useState(!saved);
+  const result = changing ? previewed?.result : saved?.result;
   const name = (id: number) => sheet.components.find(c => c.id === id)?.name;
-  const clear = () => { setError(""); setResult(undefined); };
+  const clear = () => { setError(""); setPreviewed(undefined); };
 
-  async function preview(kind: "percent" | "band" | "just_pass", value?: string) {
+  async function preview(target: TargetChoice) {
     clear();
     setBusy(true);
     try {
-      const answer = await json<Preview>(marksPath(enrollment.id) + "/target", "POST",
-        { kind, value, revision: sheet.revision });
-      setResult(answer);
+      const answer = await json<TargetResult>(marksPath(enrollment.id) + "/target", "POST",
+        { ...target, revision: sheet.revision });
+      setPreviewed({ target, result: answer });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "offline");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function persist(method: "PUT" | "DELETE") {
+    setError("");
+    setBusy(true);
+    try {
+      const body = method === "PUT" && previewed
+        ? { ...previewed.target, revision: sheet.revision }
+        : { expected_revision: sheet.revision };
+      onSaved(await json<Sheet>(marksPath(enrollment.id) + "/target", method, body));
     } catch (e) {
       setError(e instanceof Error ? e.message : "offline");
     } finally {
@@ -65,7 +90,7 @@ export function FinalCalculator({ sheet, t, edit }: GradeProps & { edit: (id: nu
           <Icon name="available" size={15} /> {t("Target attainable", "الهدف متاح")}
         </Badge>}
       </div>
-      {summary.status === "empty" && <p>{t("Save your marks to choose a target.", "احفظ الدرجات علشان تختار هدف.")}</p>}
+      {summary.status === "empty" && <p>{t("Enter your marks to calculate a final score.", "سجّل درجاتك علشان تحسب المطلوب في الفاينل.")}</p>}
       {summary.status === "unsupported" && <StatusMessage tone="error">
         {t("This grading policy is not supported.", "الحاسبة مش بتدعم اللائحة دي.")}
       </StatusMessage>}
@@ -91,13 +116,25 @@ export function FinalCalculator({ sheet, t, edit }: GradeProps & { edit: (id: nu
         <bdi>{name(h.id)}</bdi> · {t("Below the mandatory minimum by", "ناقص عن الحد الأدنى الإجباري")}
         {" "}<bdi dir="ltr">{h.shortfall}</bdi>. {t("The final cannot compensate.", "الفاينل مش هيعوّض النقص.")}
       </StatusMessage>)}
-      {s?.status === "ready" && !s.hurdles.length && <>
+      {saved && !changing && <>
+        <div className="split">
+          <strong>{t("Saved target", "الهدف المحفوظ")} · <bdi>{targetLabel(saved.choice, t)}</bdi></strong>
+          <div className="actions">
+            {summary.status !== "unsupported" && <Button compact disabled={busy} onClick={() => {
+              setChoice(""); setOption(""); clear(); setChanging(true);
+            }}>{t("Change target", "غيّر الهدف")}</Button>}
+            <Button compact disabled={busy} onClick={() => void persist("DELETE")}>{t("Clear target", "امسح الهدف")}</Button>
+          </div>
+        </div>
+        <div role="status"><TargetAnswer result={saved.result} t={t} /></div>
+      </>}
+      {changing && summary.status !== "unsupported" && (summary.status !== "complete" || saved) && <>
         <div className="target-buttons">
           <Button disabled={busy} aria-pressed={choice === "target"} onClick={() => {
             setChoice("target"); setOption(""); clear();
           }}>{goals}</Button>
           <Button disabled={busy} aria-pressed={choice === "pass"} onClick={() => {
-            setChoice("pass"); void preview("just_pass");
+            setChoice("pass"); void preview({ kind: "just_pass" });
           }}>{pass}</Button>
         </div>
         {!choice && <p>{t("Choose a target or Just Pass to calculate.", "اختار هدف أو النجاح بس علشان تحسب المطلوب.")}</p>}
@@ -107,8 +144,8 @@ export function FinalCalculator({ sheet, t, edit }: GradeProps & { edit: (id: nu
               const next = e.target.value;
               setOption(next);
               clear();
-              if (next.startsWith("band:")) void preview("band", next.slice(5));
-              else if (next && next !== "custom") void preview("percent", next);
+              if (next.startsWith("band:")) void preview({ kind: "band", value: next.slice(5) });
+              else if (next && next !== "custom") void preview({ kind: "percent", value: next });
             }}>
               <option value="">{t("Choose", "اختار")}</option>
               <option value="custom">{t("Custom %", "نسبة تانية")}</option>
@@ -117,13 +154,13 @@ export function FinalCalculator({ sheet, t, edit }: GradeProps & { edit: (id: nu
                   <option key={n} value={n} dir="ltr">{n}%</option>)}
               </optgroup>
               <optgroup label={t("Grade band", "التقدير")}>
-                {s.bands.map(b => <option key={b} value={"band:" + b} dir="auto">{b}</option>)}
+                {"bands" in summary && summary.bands.map(b => <option key={b} value={"band:" + b} dir="auto">{b}</option>)}
               </optgroup>
             </select>
           </Field>
           {option === "custom" && <form className="custom-goal" onSubmit={e => {
             e.preventDefault();
-            void preview("percent", String(new FormData(e.currentTarget).get("percent")));
+            void preview({ kind: "percent", value: String(new FormData(e.currentTarget).get("percent")) });
           }}>
             <Field label={t("Target %", "النسبة المطلوبة")}>
               <input name="percent" type="number" dir="ltr" min="0" max="100" step="0.01"
@@ -132,10 +169,20 @@ export function FinalCalculator({ sheet, t, edit }: GradeProps & { edit: (id: nu
             <Button disabled={busy} variant="primary">{t("Calculate", "احسب")}</Button>
           </form>}
         </div>}
-        {busy && <StatusMessage live>{t("Calculating…", "جاري الحساب…")}</StatusMessage>}
-        {error && <StatusMessage tone="error">{explain(error, t)}</StatusMessage>}
-        {result && <div role="status"><Answer result={result} t={t} /></div>}
+        {previewed && <div role="status"><TargetAnswer result={previewed.result} t={t} /></div>}
+        {(previewed || saved) && <div className="actions">
+          {previewed && <Button variant="primary" disabled={busy} onClick={() => void persist("PUT")}>
+            {t("Save target", "احفظ الهدف")}
+          </Button>}
+          {saved && <Button disabled={busy} onClick={() => { clear(); setChanging(false); }}>
+            {t("Cancel change", "إلغاء التغيير")}
+          </Button>}
+        </div>}
       </>}
+      {busy && <StatusMessage live>{t("Please wait…", "لحظة…")}</StatusMessage>}
+      {error && <StatusMessage tone="error">{explain(error, t)}{" "}
+        {error === "stale" && <Button compact onClick={() => window.location.reload()}>{t("Reload", "تحديث")}</Button>}
+      </StatusMessage>}
       {s && <div className="grade-note">
         <Icon name="info" size={18} />
         <small><span>{t("Pass", "درجة النجاح")} <bdi dir="ltr">{s.passPoints} / {sheet.total}</bdi></span>

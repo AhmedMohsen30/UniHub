@@ -1,14 +1,17 @@
 from decimal import Decimal
 
 from fastapi import APIRouter, HTTPException
+from pydantic import TypeAdapter
 from sqlalchemy import delete, select
 
+from api.academic_inputs import Revision
 from api.academics import EnrollmentView, Student, term_for
 from api.auth import Db
 from api.db import Enrollment, MarkComponent
-from api.final_score import Distribution, SavedComponent, Target, final_score, number
+from api.final_score import Distribution, GradeBand, SavedComponent, Target, final_score, number
 
 router = APIRouter(prefix="/me/enrollments/{enrollment_id}")
+target_input: TypeAdapter[Target] = TypeAdapter(Target)
 
 
 def attempt(
@@ -36,6 +39,16 @@ def components_for(db: Db, row: Enrollment) -> list[SavedComponent]:
     return [SavedComponent.model_validate(c, from_attributes=True) for c in rows]
 
 
+def saved_target(row: Enrollment, components: list[SavedComponent]) -> dict | None:
+    if row.course_target is None:
+        return None
+    target = target_input.validate_python({**row.course_target, "revision": row.revision})
+    return {
+        "choice": row.course_target,
+        "result": final_score(components, row.policy_snapshot, target),
+    }
+
+
 def sheet(db: Db, row: Enrollment) -> dict:
     components = components_for(db, row)
     return {
@@ -47,6 +60,7 @@ def sheet(db: Db, row: Enrollment) -> dict:
         else None,
         "components": [c.model_dump(mode="json") for c in components],
         "summary": final_score(components, row.policy_snapshot),
+        "saved_target": saved_target(row, components),
     }
 
 
@@ -75,3 +89,31 @@ def preview(db: Db, user: Student, enrollment_id: int, body: Target):
     except ValueError as exc:
         raise HTTPException(422, "unknown_band") from exc
     return {**result, "revision": row.revision}
+
+
+@router.put("/target")
+def save_target(db: Db, user: Student, enrollment_id: int, body: Target):
+    row = attempt(db, user.id, enrollment_id, body.revision, write=True)
+    if isinstance(body, GradeBand):
+        try:
+            validation = final_score([], row.policy_snapshot, body)
+        except ValueError as exc:
+            raise HTTPException(422, "unknown_band") from exc
+        if validation["status"] == "unsupported":
+            raise HTTPException(422, "unknown_band")
+    row.course_target = body.model_dump(mode="json", exclude={"revision"})
+    row.revision += 1
+    result = sheet(db, row)
+    db.commit()
+    return result
+
+
+@router.delete("/target")
+def clear_target(db: Db, user: Student, enrollment_id: int, body: Revision):
+    row = attempt(db, user.id, enrollment_id, body.expected_revision, write=True)
+    if row.course_target is not None:
+        row.course_target = None
+        row.revision += 1
+    result = sheet(db, row)
+    db.commit()
+    return result

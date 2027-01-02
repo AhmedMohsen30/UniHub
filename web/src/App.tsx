@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import "./style.css";
 import { AcademicWorkspace } from "./AcademicWorkspace";
 import { Grades } from "./Grades";
+import { Dashboard } from "./Dashboard";
 import { CampusArt } from "./CampusArt";
 import { WorkspaceShell } from "./WorkspaceShell";
 import { ActionLink, Button, Card, Field, PageHeading, StatusMessage } from "./ui";
@@ -27,7 +28,7 @@ const reviewing = reviewRoute.exec(path);
 const studentLibrary = path === "/library" || !!reading;
 const adminLibrary = path === "/admin/resources" || !!reviewing;
 const protectedPage = studentLibrary || adminLibrary || !!notes ||
-  ["/dashboard", "/admin", "/onboarding", "/grades"].includes(path);
+  ["/dashboard", "/admin", "/academics", "/onboarding", "/grades"].includes(path);
 const registering = path === "/register";
 
 function accountPath(account: Account, destination: string) {
@@ -39,7 +40,8 @@ function accountPath(account: Account, destination: string) {
   const target = candidate.pathname;
   const allowed = account.home === "/admin"
     ? target === "/admin/resources" || reviewRoute.test(target)
-    : ["/onboarding", "/grades", "/library"].includes(target) || readerRoute.test(target) || notesRoute.test(target);
+    : ["/dashboard", "/academics", "/onboarding", "/grades", "/library"].includes(target) ||
+      readerRoute.test(target) || notesRoute.test(target);
   return allowed ? candidate.pathname + candidate.search : account.home;
 }
 
@@ -186,7 +188,8 @@ export default function App() {
   const title = user
     ? path === "/onboarding"
       ? t("Academic profile", "الملف الدراسي")
-      : path === "/grades" ? t("Courses and grades › Final calculator", "المواد والدرجات ‹ حاسبة الفاينل")
+      : path === "/academics" ? t("Courses and grades", "المواد والدرجات")
+        : path === "/grades" ? t("Courses and grades › Final calculator", "المواد والدرجات ‹ حاسبة الفاينل")
         : reviewing ? t("Resources › Review queue", "المصادر ‹ طابور المراجعة")
         : adminLibrary ? t("Resources", "المصادر")
         : reading ? t("Library › Reader", "المكتبة ‹ القارئ")
@@ -218,6 +221,8 @@ export default function App() {
             {t("Retry", "حاول تاني")}
           </Button>
         </Card>
+      ) : user && path === "/dashboard" ? (
+        <Dashboard t={t} name={user.display_name} />
       ) : user && path === "/grades" ? (
         <Grades t={t} />
       ) : user && reading ? (

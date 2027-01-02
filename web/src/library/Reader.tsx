@@ -5,7 +5,7 @@ import { ActionLink, Badge, Button, Card } from "../ui";
 import { PagePaper, PageStepper, SourceStatus } from "./controls";
 import { Assistant } from "./Assistant";
 import {
-  type Locator, type ReaderData, bookmarkPath, changeSource, readerPath, revisionPath,
+  type Locator, type ReaderData, bookmarkPath, changeSource, dashboardPath, readerPath, revisionPath,
   sourcePath, url, useLibraryData,
 } from "./data";
 
@@ -73,7 +73,8 @@ function ReadingWorkspace({ t, data }: { t: Translate; data: ReaderData }) {
       </div>
       <div className="library-actions">
         {data.download && <ActionLink href={url(api + "/download")}><Icon name="download" size={18} />{t("Download PDF", "نزّل الملف")}</ActionLink>}
-        <ActionLink href="/library">{t("Back to library", "ارجع للمكتبة")}</ActionLink>
+        <ActionLink href={"/library?course_id=" + data.course_id}>{t("Back to library", "ارجع للمكتبة")}</ActionLink>
+        <ActionLink href={dashboardPath(data, current)}>{t("Back to dashboard", "ارجع للوحة")}</ActionLink>
       </div>
     </div>
     <div className="library-reader-grid library-with-contents">
